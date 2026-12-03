@@ -60,7 +60,7 @@ class PreviewGenerator implements PreviewGeneratorInterface
             $name = $config['name'];
             $selectedValue = $parameters[$name] ?? $config['defaultValue'];
 
-            if (!empty($selectedValue)) {
+            if ($selectedValue !== null && $selectedValue !== '') {
                 $filteredParameters[$name] = $selectedValue;
             }
         }
