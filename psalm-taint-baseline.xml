@@ -107,6 +107,9 @@
     <TaintedRedirect>
       <code>$url</code>
     </TaintedRedirect>
+    <TaintedUrlComponent>
+      <code>$url</code>
+    </TaintedUrlComponent>
   </file>
   <file src="src/Service/DataObject/DataObjectGridService.php">
     <TaintedCallable>
