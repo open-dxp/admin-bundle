@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.9
+- [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before
+
 ## 1.5.8
 - [BUGFIX] The user editor shows and saves key bindings of the edited user. It showed key bindings of the own user and gave them to the edited user on save
 - [BUGFIX] "Reset" of key bindings in the own profile works without the `users` permission
