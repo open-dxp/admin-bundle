@@ -10,6 +10,11 @@
       <code>$result-&gt;redirectUrl</code>
     </TaintedRedirect>
   </file>
+  <file src="src/DataObject/GridColumnConfig/Operator/IsEqual.php">
+    <TaintedTimingComparison>
+      <code>$firstValue !== $val</code>
+    </TaintedTimingComparison>
+  </file>
   <file src="src/DataObject/GridColumnConfig/Operator/PHP.php">
     <TaintedUnserialize>
       <code>$result-&gt;value</code>
