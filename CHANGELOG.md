@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.5.9
+- [ENHANCEMENT] Support PHP 8.6
 - [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before
 
 ## 1.5.8
