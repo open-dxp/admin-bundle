@@ -31,7 +31,10 @@ function deleteInfo(Page $page, EventDispatcher $events = new EventDispatcher())
 {
     $handler = new GetDeleteInfoHandler($events, Container::get(RouterInterface::class));
 
-    return $handler(new GetDeleteInfoPayload((string) $page->getId(), 'document'));
+    return $handler(new GetDeleteInfoPayload(
+        id: (string) $page->getId(),
+        type: 'document',
+    ));
 }
 
 it('offers to delete a document nobody refuses to delete', function () {
@@ -39,23 +42,30 @@ it('offers to delete a document nobody refuses to delete', function () {
 
     $result = deleteInfo($page);
 
-    expect($result->errors)->toBeFalse()
+    expect($result->errors)
+        ->toBeFalse()
         ->and($result->itemResults)->sequence(
-            fn ($item) => $item->toMatchArray(['id' => $page->getId(), 'allowed' => true]),
+            fn ($item) => $item->toMatchArray([
+                'id' => $page->getId(),
+                'allowed' => true,
+            ]),
         );
 });
 
 it('refuses to delete a locked document', function () {
-    $page = DocumentPageFactory::new()->create();
-    $page->setLocked('self');
-    $page->save();
+    $page = DocumentPageFactory::new()->create(['locked' => 'self']);
 
     $result = deleteInfo($page);
 
-    expect($result->errors)->toBeTrue()
+    expect($result->errors)
+        ->toBeTrue()
         ->and($result->deletejobs)->toBeEmpty()
         ->and($result->itemResults)->sequence(
-            fn ($item) => $item->toMatchArray(['id' => $page->getId(), 'reason' => 'Element is locked', 'allowed' => false]),
+            fn ($item) => $item->toMatchArray([
+                'id' => $page->getId(),
+                'reason' => 'Element is locked',
+                'allowed' => false,
+            ]),
         );
 });
 
@@ -69,9 +79,14 @@ it('refuses to delete a document a listener of the delete info event refuses', f
 
     $result = deleteInfo($page, $events);
 
-    expect($result->errors)->toBeTrue()
+    expect($result->errors)
+        ->toBeTrue()
         ->and($result->deletejobs)->toBeEmpty()
         ->and($result->itemResults)->sequence(
-            fn ($item) => $item->toMatchArray(['id' => $page->getId(), 'reason' => 'still in use', 'allowed' => false]),
+            fn ($item) => $item->toMatchArray([
+                'id' => $page->getId(),
+                'reason' => 'still in use',
+                'allowed' => false,
+            ]),
         );
 });
