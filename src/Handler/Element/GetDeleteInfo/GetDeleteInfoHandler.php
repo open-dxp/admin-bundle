@@ -91,7 +91,7 @@ final class GetDeleteInfoHandler
                     'reason' => 'Element is locked',
                     'allowed' => false,
                 ];
-                $errors |= true;
+                $errors = true;
 
                 continue;
             }
@@ -106,7 +106,7 @@ final class GetDeleteInfoHandler
                     'reason' => $event->getReason(),
                     'allowed' => false,
                 ];
-                $errors |= true;
+                $errors = true;
 
                 continue;
             }
