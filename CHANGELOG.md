@@ -1,7 +1,6 @@
 # Changelog
 
 ## 1.5.9
-- [ENHANCEMENT] Support PHP 8.6
 - [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before
 - [BUGFIX] The delete dialog shows why an element cannot be deleted, when the element is locked or a listener of the delete info event refuses the deletion. The request failed with a `TypeError` before
 
