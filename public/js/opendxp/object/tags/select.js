@@ -278,10 +278,16 @@ opendxp.object.tags.select = Class.create(opendxp.object.tags.abstract, {
                                 if (!(response && response.success)) {
                                     opendxp.helpers.showNotification(t("error"), t(response.message), "error", t(response.message));
                                 } else {
+                                    var options = response.options.map(function (option) {
+                                        return {
+                                            'value': option.value,
+                                            'key': replace_html_event_attributes(strip_tags(option.key, 'div,span,b,strong,em,i,small,sup,sub'))
+                                        };
+                                    });
                                     if (!this.fieldConfig.mandatory) {
-                                        response.options.unshift({'value': '', 'key': "(" + t("empty") + ")"});
+                                        options.unshift({'value': '', 'key': "(" + t("empty") + ")"});
                                     }
-                                    store.setData(response.options);
+                                    store.setData(options);
                                 }
                             }.bind(this)
                         });
