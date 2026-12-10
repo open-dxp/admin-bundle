@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.5.9
+- [BUGFIX] A select with dynamic options strips HTML from the options it reloads on focus, as it does on the first load
 - [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before
 - [BUGFIX] The delete dialog shows why an element cannot be deleted, when the element is locked or a listener of the delete info event refuses the deletion. The request failed with a `TypeError` before
 
