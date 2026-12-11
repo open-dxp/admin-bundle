@@ -73,7 +73,13 @@ final class UpdateAssetHandler
                     Logger::debug('prevented renaming asset because of missing permissions.');
                 }
 
-                $asset->setValues($updateData);
+                if (isset($updateData['parentId'])) {
+                    $asset->setParentId((int) $updateData['parentId']);
+                }
+
+                if (isset($updateData['filename'])) {
+                    $asset->setFilename((string) $updateData['filename']);
+                }
 
                 try {
                     $asset->save();
