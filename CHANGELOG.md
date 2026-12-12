@@ -4,6 +4,7 @@
 - [BUGFIX] A select with dynamic options strips HTML from the options it reloads on focus, as it does on the first load
 - [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before
 - [BUGFIX] The delete dialog shows why an element cannot be deleted, when the element is locked or a listener of the delete info event refuses the deletion. The request failed with a `TypeError` before
+- [BUGFIX] The batch edit of the object grid needs the rights of a single save. A published object needs `publish`, and setting `published` to false needs `unpublish`. With `save` alone, the batch edit changed published objects
 
 ## 1.5.8
 - [BUGFIX] The user editor shows and saves key bindings of the edited user. It showed key bindings of the own user and gave them to the edited user on save
