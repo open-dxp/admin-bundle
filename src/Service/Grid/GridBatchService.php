@@ -204,8 +204,15 @@ final class GridBatchService
         }
 
         $name = $params['name'];
+        $isUnpublishing = $name === 'published' && ($params['value'] === 'false' || empty($params['value']));
+        // A batch writes the stored state, so it needs the rights that a single write of that state needs.
+        $isPublished = $name === 'published' ? !$isUnpublishing : $object->isPublished();
 
-        if (!$object->isAllowed('save') || ($name === 'published' && !$object->isAllowed('publish'))) {
+        if (
+            !$object->isAllowed('save')
+            || ($isPublished && !$object->isAllowed('publish'))
+            || ($isUnpublishing && !$object->isAllowed('unpublish'))
+        ) {
             throw new Exception("Permission denied. You don't have the rights to save this object.");
         }
 
