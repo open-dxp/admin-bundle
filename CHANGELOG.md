@@ -6,6 +6,7 @@
 - [BUGFIX] The delete dialog shows why an element cannot be deleted, when the element is locked or a listener of the delete info event refuses the deletion. The request failed with a `TypeError` before
 - [BUGFIX] The batch edit of the object grid needs the rights of a single save. A published object needs `publish`, and setting `published` to false needs `unpublish`. With `save` alone, the batch edit changed published objects
 - [BUGFIX] Replacing the contents of an element by paste needs the rights of a save. A data object or a document needs `save`, and `publish` when it is published. An asset needs `publish`. With `create` alone, the paste overwrote the element before
+- [BUGFIX] Overwriting an asset by upload or zip import needs `publish` on the asset, as replacing its file does. With `create` on the folder alone, both overwrote the file before
 
 ## 1.5.8
 - [BUGFIX] The user editor shows and saves key bindings of the edited user. It showed key bindings of the own user and gave them to the edited user on save
