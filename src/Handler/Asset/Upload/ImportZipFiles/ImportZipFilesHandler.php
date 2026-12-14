@@ -88,8 +88,12 @@ final class ImportZipFilesHandler
                 if ($parent->isAllowed('create')) {
                     if ($allowOverwrite && Asset\Service::pathExists($parent->getRealFullPath() . '/' . $filename)) {
                         $asset = Asset::getByPath($parent->getRealFullPath() . '/' . $filename);
-                        $asset->setStream(fopen($tmpFile, 'rb', false, File::getContext()));
-                        $asset->save();
+                        if ($asset->isAllowed('publish')) {
+                            $asset->setStream(fopen($tmpFile, 'rb', false, File::getContext()));
+                            $asset->save();
+                        } else {
+                            Logger::debug('prevented overwriting asset because of missing permissions');
+                        }
                     } else {
                         Asset::create($parent->getId(), [
                             'filename' => $filename,

@@ -157,6 +157,11 @@ final class AssetUploadService
 
         if ($payload->allowOverwrite && Asset\Service::pathExists($parentAsset->getRealFullPath().'/'.$filename)) {
             $asset = Asset::getByPath($parentAsset->getRealFullPath().'/'.$filename);
+            if (!$asset->isAllowed('publish')) {
+                throw new AccessDeniedHttpException(
+                    'Missing the permission to overwrite the asset: ' . $asset->getRealFullPath()
+                );
+            }
             $asset->setStream(fopen($sourcePath, 'rb', false, \OpenDxp\File::getContext()));
             $asset->save();
         } else {
