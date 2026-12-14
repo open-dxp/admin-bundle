@@ -79,6 +79,14 @@ final class CopyDataObjectHandler
 
         if ($payload->type === 'replace') {
             $concreteTarget = DataObject\Concrete::getById($target->getId());
+
+            if (
+                !$concreteTarget->isAllowed('save') ||
+                ($concreteTarget->isPublished() && !$concreteTarget->isAllowed('publish'))
+            ) {
+                throw new AccessDeniedHttpException();
+            }
+
             $concreteSource = DataObject\Concrete::getById($source->getId());
             $objectService->copyContents($concreteTarget, $concreteSource);
         }
