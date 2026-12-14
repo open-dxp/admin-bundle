@@ -85,6 +85,13 @@ final class CopyDocumentHandler
         }
 
         if ($payload->type === 'replace') {
+            if (
+                !$target->isAllowed('save') ||
+                ($target->isPublished() && !$target->isAllowed('publish'))
+            ) {
+                throw new AccessDeniedHttpException();
+            }
+
             $documentService->copyContents($target, $source);
         }
 

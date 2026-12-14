@@ -79,6 +79,10 @@ final class CopyAssetHandler
         }
 
         if ($type === 'replace') {
+            if (!$target->isAllowed('publish')) {
+                throw new AccessDeniedHttpException();
+            }
+
             $assetService->copyContents($target, $source);
         }
 
