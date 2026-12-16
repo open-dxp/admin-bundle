@@ -89,12 +89,23 @@ opendxp.document.edit = Class.create({
                 handler: this.toggleTagHighlighting.bind(this)
             });
 
+            this.highlightSharedTranslationsButton = new Ext.Button({
+                tooltip: t("highlight_shared_translations"),
+                iconCls: "opendxp_icon_translations",
+                enableToggle: true,
+                disabled: true,
+                toggleHandler: function (button, pressed) {
+                    this.toggleSharedTranslationHighlighting(pressed);
+                }.bind(this)
+            });
+
             var lbar = [this.areaToolbarTrigger, {
                 iconCls: "opendxp_icon_reload",
                 tooltip: t("refresh"),
                 handler: this.reload.bind(this)
             },
             this.highlightTagButton,
+            this.highlightSharedTranslationsButton,
             {
                 tooltip: t("clear_content_of_current_view"),
                 iconCls: "opendxp_icon_cleanup",
@@ -190,6 +201,27 @@ opendxp.document.edit = Class.create({
         this.tagHighlightingActive = !this.tagHighlightingActive;
 
         this.highlightTagButton.toggle(this.tagHighlightingActive);
+    },
+
+    /**
+     * Called by the editmode frame once the shared translations rendered on the document are known.
+     */
+    onSharedTranslationHighlighterReady: function (highlighter) {
+        this.highlightSharedTranslationsButton.setDisabled(!highlighter.hasUsages());
+
+        // keep the highlighting active across reloads of the editmode frame
+        if (highlighter.hasUsages() && this.highlightSharedTranslationsButton.pressed) {
+            highlighter.setActive(true);
+        } else {
+            this.highlightSharedTranslationsButton.toggle(false, true);
+        }
+    },
+
+    toggleSharedTranslationHighlighting: function (active) {
+        const highlighter = this.frame ? this.frame.sharedTranslationHighlighter : null;
+        if (highlighter) {
+            highlighter.setActive(active);
+        }
     },
 
     setLayoutFrameDimensions: function (el, width, height, rWidth, rHeight) {
