@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.5.9
-- [FEATURE] The editmode of a document highlights shared translations on request and opens them in the translation editor on click
+- [FEATURE] The editmode of a document highlights shared translations on request and opens them in the translation editor on click. A key translated only in a file gets a new row in the editor, to override it
 - [BUGFIX] Opening the admin translations while the shared translations are open (or the other way round) switches the domain of the translation editor. It showed the domain opened first before
 - [BUGFIX] Asset update request applies only filename and parent
 - [BUGFIX] A select with dynamic options strips HTML from the options it reloads on focus, as it does on the first load

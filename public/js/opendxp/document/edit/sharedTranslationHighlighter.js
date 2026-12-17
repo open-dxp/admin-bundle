@@ -315,7 +315,8 @@ opendxp.document.edit.sharedTranslationHighlighter = Class.create({
             return;
         }
 
-        parent.opendxp.layout.toolbar.prototype.editTranslations(usage.domain, usage.key);
+        // a key translated in a file only is added as a new row, to override it
+        parent.opendxp.layout.toolbar.prototype.editTranslations(usage.domain, usage.key, usage.key);
     }
 });
 

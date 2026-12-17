@@ -1108,12 +1108,18 @@ opendxp.layout.toolbar = Class.create({
          }
      },
 
-     editTranslations: function (domain, filter) {
+     /**
+      * @param {string} domain
+      * @param {string} filter
+      * @param {string} keyToAddIfMissing adds a row with this key to the grid, if the key does not exist yet
+      */
+     editTranslations: function (domain, filter, keyToAddIfMissing) {
          const preEditTranslations = new CustomEvent(opendxp.events.preEditTranslations, {
              detail: {
                  translation: this,
                  domain: domain ?? "website",
-                 filter: filter
+                 filter: filter,
+                 keyToAddIfMissing: keyToAddIfMissing
              },
              cancelable: true
          });
@@ -1125,20 +1131,21 @@ opendxp.layout.toolbar = Class.create({
 
          const translationDomainManager = opendxp.globalmanager.get("translationdomainmanager");
          if (!translationDomainManager) {
-             opendxp.globalmanager.add("translationdomainmanager", new opendxp.settings.translation.domain(domain, filter));
+             opendxp.globalmanager.add("translationdomainmanager",
+                 new opendxp.settings.translation.domain(domain, filter, keyToAddIfMissing));
              return;
          }
 
          if (domain && translationDomainManager.domain !== domain && translationDomainManager.filterDomainField) {
              // changing the domain rebuilds the grid, which applies the preconfigured filter
+             translationDomainManager.activate(null, keyToAddIfMissing);
              translationDomainManager.preconfiguredFilter = filter ?? "";
              translationDomainManager.filterField.setValue(filter ?? "");
              translationDomainManager.filterDomainField.setValue(domain);
-             translationDomainManager.activate();
              return;
          }
 
-         translationDomainManager.activate(filter);
+         translationDomainManager.activate(filter, keyToAddIfMissing);
      },
 
      openPerspective: function(name) {

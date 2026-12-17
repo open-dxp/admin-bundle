@@ -18,9 +18,16 @@ opendxp.registerNS("opendxp.settings.translation.domain");
 opendxp.settings.translation.domain = Class.create({
     filterField: null,
     preconfiguredFilter: "",
+    keyToAddIfMissing: null,
 
-    initialize: function (domain, filter) {
+    /**
+     * @param {string} domain
+     * @param {string} filter
+     * @param {string} keyToAddIfMissing adds a row with this key once the grid is loaded, if the key does not exist yet
+     */
+    initialize: function (domain, filter, keyToAddIfMissing) {
         this.domain = domain ?? 'messages';
+        this.keyToAddIfMissing = keyToAddIfMissing ?? null;
         this.dataUrl = Routing.generate('opendxp_admin_translation_translations');
         this.uploadImportUrl = Routing.generate('opendxp_admin_translation_uploadimportfile');
         this.importUrl = Routing.generate('opendxp_admin_translation_import');
@@ -341,6 +348,7 @@ opendxp.settings.translation.domain = Class.create({
 
         var store = this.store;
 
+        this.store.on('load', this.addKeyIfMissing, this);
         this.store.getProxy().getReader().setMessageProperty('message');
         this.store.getProxy().on('exception', function (proxy, request, operation) {
             opendxp.helpers.showNotification(t("error"), t(operation.getError()), "error");
@@ -569,7 +577,36 @@ opendxp.settings.translation.domain = Class.create({
         }.bind(this));
     },
 
-    activate: function (filter) {
+    /**
+     * Adds a row for the key given to initialize() or activate() and starts editing it,
+     * unless the key exists already (e.g. a key used in a template that is only translated in a file).
+     */
+    addKeyIfMissing: function () {
+        const key = this.keyToAddIfMissing;
+        if (!key) {
+            return;
+        }
+
+        this.keyToAddIfMissing = null;
+
+        if (this.store.findExact('key', key) !== -1) {
+            return;
+        }
+
+        this.rowEditing.cancelEdit();
+        this.store.insert(0, {
+            key: key
+        });
+        this.rowEditing.startEdit(0, 2);
+    },
+
+    /**
+     * @param {string} filter
+     * @param {string} keyToAddIfMissing adds a row with this key once the grid is loaded, if the key does not exist yet
+     */
+    activate: function (filter, keyToAddIfMissing) {
+        this.keyToAddIfMissing = keyToAddIfMissing ?? null;
+
         if (filter) {
             this.store.getProxy().setExtraParam("searchString", filter);
             this.store.load();

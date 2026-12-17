@@ -3,7 +3,9 @@
 The editmode of a document shows which texts come from shared translations. The button
 "Highlight shared translations" in the left toolbar of the edit tab frames each of them.
 Hovering a frame shows the translation key, clicking it opens the translation editor
-filtered by that key. Without the `translations` permission, a click shows the key only.
+filtered by that key. If the key has no shared translation yet, because it is only translated
+in a translation file, the editor adds a row for the key: saving it overrides the file.
+Without the `translations` permission, a click shows the key only.
 
 Texts in attributes (`placeholder`, `title`, `alt`, `aria-label` and the `value` of buttons)
 get a dashed frame on their element.
@@ -33,5 +35,3 @@ text of the page for these rendered texts and draws frames above the matches.
   and a translation changed by a filter (e.g. `|upper`, `|slice`) is not found.
 - Translations rendered by a request of their own after the page has loaded (e.g. a newly
   added areabrick) are found after the next reload of the editmode.
-- A link opens the translation editor of the translation's domain. Translations from
-  translation files only exist in the editor once they are saved as shared translations.
