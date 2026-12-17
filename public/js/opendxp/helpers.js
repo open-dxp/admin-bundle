@@ -1719,9 +1719,29 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
     var paramsStore = new Ext.data.ArrayStore({
         fields: [
             {name: 'key', type: 'string', persist: false},
-            {name: 'value', type: 'string', persist: false}
+            {name: 'value', type: 'string', persist: false},
+            // set for elements and lists pasted from an email log, the server restores them from it
+            {name: 'loggedParameter', type: 'auto', persist: false}
         ]
     });
+
+    var pasteEmailParameters = function () {
+        var copiedParameters = opendxp.helpers.getCopiedEmailParameters();
+        if (!copiedParameters.length) {
+            Ext.MessageBox.alert(t('paste_parameters'), t('no_email_parameters_copied'));
+            return;
+        }
+
+        Ext.each(copiedParameters, function (copiedParameter) {
+            var row = opendxp.helpers.createTestEmailParameterRow(copiedParameter);
+            var existingRecord = paramsStore.findRecord('key', row.key, 0, false, true, true);
+            if (existingRecord) {
+                existingRecord.set(row);
+            } else {
+                paramsStore.add(row);
+            }
+        });
+    };
 
     var paramGrid = Ext.create('Ext.grid.Panel', {
         store: paramsStore,
@@ -1730,13 +1750,34 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
                 text: t('key'),
                 dataIndex: 'key',
                 editor: new Ext.form.TextField(),
+                renderer: Ext.util.Format.htmlEncode,
                 width: 200
             },
             {
                 text: t('value'),
                 dataIndex: 'value',
                 editor: new Ext.form.TextField(),
+                renderer: function (value, metaData, record) {
+                    if (record.get('loggedParameter')) {
+                        metaData.tdAttr = 'data-qtip="' + Ext.util.Format.htmlEncode(t('email_parameter_from_log')) + '"';
+                        return '<i>' + Ext.util.Format.htmlEncode(value) + '</i>';
+                    }
+
+                    return Ext.util.Format.htmlEncode(value);
+                },
                 flex: 1
+            },
+            {
+                xtype: 'actioncolumn',
+                menuText: t('delete'),
+                width: 30,
+                items: [{
+                    tooltip: t('delete'),
+                    iconCls: 'opendxp_icon_delete',
+                    handler: function (grid, rowIndex) {
+                        grid.getStore().removeAt(rowIndex);
+                    }
+                }]
             }
         ],
         stripeRows: true,
@@ -1746,7 +1787,14 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
         selModel: Ext.create('Ext.selection.CellModel'),
         hideHeaders: false,
         plugins: [
-            Ext.create('Ext.grid.plugin.CellEditing', {})
+            Ext.create('Ext.grid.plugin.CellEditing', {
+                listeners: {
+                    beforeedit: function (editor, context) {
+                        // the value of a pasted element or list is restored on the server and cannot be typed
+                        return !(context.field === 'value' && context.record.get('loggedParameter'));
+                    }
+                }
+            })
         ],
         tbar: [
             {
@@ -1758,6 +1806,12 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
             {
                 xtype: 'label',
                 html: t('parameters')
+            },
+            '->',
+            {
+                text: t('paste_parameters'),
+                iconCls: 'opendxp_icon_paste',
+                handler: pasteEmailParameters
             }
         ]
     });
@@ -1807,8 +1861,11 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
                 .getRange();
             var emailParamsArray = [];
             for (var i = 0; i < allRecords.length; i++) {
-                emailParamsArray.push({"key": allRecords[i].data['key'], "value": allRecords[i].data['value']});
-
+                var emailParam = {"key": allRecords[i].data['key'], "value": allRecords[i].data['value']};
+                if (allRecords[i].data['loggedParameter']) {
+                    emailParam['loggedParameter'] = allRecords[i].data['loggedParameter'];
+                }
+                emailParamsArray.push(emailParam);
             }
             params['mailParamaters'] =  JSON.stringify(emailParamsArray);
         }
@@ -1872,6 +1929,55 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
     win.show();
 
 
+};
+
+opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY = 'opendxp_email_parameters_clipboard';
+
+/**
+ * Keeps the parameters of a sent email, as the email log lists them, to paste them into a test email
+ */
+opendxp.helpers.copyEmailParameters = function (loggedParameters) {
+    localStorage.setItem(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY, JSON.stringify(loggedParameters || []));
+};
+
+opendxp.helpers.getCopiedEmailParameters = function () {
+    try {
+        var copiedParameters = JSON.parse(localStorage.getItem(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY));
+        return Array.isArray(copiedParameters) ? copiedParameters : [];
+    } catch (e) {
+        return [];
+    }
+};
+
+/**
+ * Turns a parameter of the email log into a row of the test email parameters.
+ * A simple value becomes editable text, an element or a list keeps its logged form for the server to restore it.
+ */
+opendxp.helpers.createTestEmailParameterRow = function (loggedParameter) {
+    var data = loggedParameter.data || {};
+    var key = String(loggedParameter.key);
+
+    if (Array.isArray(loggedParameter.children)) {
+        return {
+            key: key,
+            value: data.value || ('Children (' + loggedParameter.children.length + ')'),
+            loggedParameter: loggedParameter
+        };
+    }
+
+    if (data.type === 'object') {
+        return {
+            key: key,
+            value: data.objectPath || (data.objectClass + ' with Id: ' + data.objectId + ' (deleted)'),
+            loggedParameter: loggedParameter
+        };
+    }
+
+    return {
+        key: key,
+        value: data.value === null || data.value === undefined ? '' : String(data.value),
+        loggedParameter: null
+    };
 };
 
 /* this is here so that it can be opened in the parent window when in editmode frame */
