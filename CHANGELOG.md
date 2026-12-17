@@ -1,6 +1,6 @@
 # Changelog
 
-## Upcoming
+## [Unreleased]
 - [FEATURE] The editmode of a document highlights shared translations on request and opens them in the translation editor on click. A key translated only in a file gets a new row in the editor, to override it
 - [BUGFIX] Opening the admin translations while the shared translations are open (or the other way round) switches the domain of the translation editor. It showed the domain opened first before
 
