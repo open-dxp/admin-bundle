@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+- [NEW FEATURE] "Copy parameters" in the parameters of a sent email and "Paste parameters" in the test email of an email document fill the test email with the parameters of the sent email. Elements and lists are restored as the sent email had them, an element only when the admin may view it [pimcore/pimcore#8173](https://github.com/pimcore/pimcore/issues/8173)
+- [ENHANCEMENT] The test email removes a parameter row with its delete button
+- [BUGFIX] Resending an email restores lists nested in lists among its parameters. A class of an element that no longer exists makes the parameter empty instead of failing the resend
+- [SECURITY] The parameters of a sent email and of a test email show their values as text. They rendered HTML in the value before
+
 ## 1.5.9
 - [BUGFIX] Asset update request applies only filename and parent
 - [BUGFIX] A select with dynamic options strips HTML from the options it reloads on focus, as it does on the first load

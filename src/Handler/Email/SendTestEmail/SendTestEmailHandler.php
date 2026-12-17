@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Handler\Email\SendTestEmail;
 
+use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
+use OpenDxp\Bundle\AdminBundle\Service\Email\EmailLogParameterResolver;
 use OpenDxp\Mail;
 use OpenDxp\Model\Document;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -23,6 +25,12 @@ use Symfony\Component\Mime\Address;
 
 final class SendTestEmailHandler
 {
+    public function __construct(
+        private readonly EmailLogParameterResolver $emailLogParameterResolver,
+        private readonly AdminUserContextInterface $userContext,
+    ) {
+    }
+
     public function __invoke(SendTestEmailPayload $payload): void
     {
         $mail = new Mail();
@@ -40,12 +48,22 @@ final class SendTestEmailHandler
 
             $mail->setDocument($doc);
 
-            if ($payload->mailParameters) {
-                foreach ($payload->mailParameters as $mailParam) {
-                    if ($mailParam['key']) {
-                        $mail->setParam($mailParam['key'], $mailParam['value']);
-                    }
+            foreach ($payload->mailParameters ?? [] as $mailParameter) {
+                if (!is_array($mailParameter) || empty($mailParameter['key'])) {
+                    continue;
                 }
+
+                // A parameter pasted from an email log keeps its logged form, so elements and lists are restored
+                if (isset($mailParameter['loggedParameter']) && is_array($mailParameter['loggedParameter'])) {
+                    $mail->setParam(
+                        $mailParameter['key'],
+                        $this->emailLogParameterResolver->resolveParameter($mailParameter['loggedParameter'], $this->userContext->getAdminUser()),
+                    );
+
+                    continue;
+                }
+
+                $mail->setParam($mailParameter['key'], $mailParameter['value'] ?? null);
             }
         }
 

@@ -25,6 +25,7 @@ pest()->extend(TestCase::class)->in(
     'Feature/DataObject',
     'Feature/Document',
     'Feature/Element',
+    'Feature/Email',
     'Feature/EventListener',
     'Feature/Grid',
     'Feature/GridExport',

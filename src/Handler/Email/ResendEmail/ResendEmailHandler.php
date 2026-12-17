@@ -18,19 +18,20 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\Email\ResendEmail;
 
 use Exception;
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
+use OpenDxp\Bundle\AdminBundle\Service\Email\EmailLogParameterResolver;
 use OpenDxp\Bundle\AdminBundle\Service\Email\UnusableRecipientDetector;
 use OpenDxp\Helper\Mail as MailHelper;
 use OpenDxp\Logger;
 use OpenDxp\Mail;
-use OpenDxp\Model\Element\ElementInterface;
 use OpenDxp\Model\Tool;
-use ReflectionClass;
 use Symfony\Component\Mime\Address;
 
 final class ResendEmailHandler
 {
-    public function __construct(private readonly UnusableRecipientDetector $unusableRecipientDetector)
-    {
+    public function __construct(
+        private readonly UnusableRecipientDetector $unusableRecipientDetector,
+        private readonly EmailLogParameterResolver $emailLogParameterResolver,
+    ) {
     }
 
     public function __invoke(ResendEmailPayload $payload): void
@@ -100,22 +101,7 @@ final class ResendEmailHandler
             $params = [];
         }
 
-        foreach ($params as $entry) {
-            $data = null;
-            $hasChildren = isset($entry['children']) && is_array($entry['children']);
-
-            if ($hasChildren) {
-                $childData = [];
-                foreach ($entry['children'] as $childParam) {
-                    $childData[$childParam['key']] = $this->parseLoggingParamObject($childParam);
-                }
-                $data = $childData;
-            } else {
-                $data = $this->parseLoggingParamObject($entry);
-            }
-
-            $mail->setParam($entry['key'], $data);
-        }
+        $mail->setParams($this->emailLogParameterResolver->resolveParameters($params));
 
         $mail->send();
     }
@@ -134,24 +120,5 @@ final class ResendEmailHandler
         }
 
         return $addresses;
-    }
-
-    private function parseLoggingParamObject(array $params): mixed
-    {
-        if ($params['data']['type'] === 'object') {
-            $class = '\\' . ltrim($params['data']['objectClass'], '\\');
-            $reflection = new ReflectionClass($class);
-
-            if (!empty($params['data']['objectId']) && $reflection->implementsInterface(ElementInterface::class)) {
-                $obj = $class::getById($params['data']['objectId']);
-                if (!is_null($obj)) {
-                    return $obj;
-                }
-            }
-
-            return null;
-        }
-
-        return $params['data']['value'];
     }
 }

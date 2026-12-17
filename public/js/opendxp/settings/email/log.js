@@ -278,7 +278,7 @@ opendxp.settings.email.log = Class.create({
 
                                         var data = record.data.data;
                                         if (data.type === 'simple') {
-                                            return data.value;
+                                            return Ext.util.Format.htmlEncode(data.value);
                                         } else {
                                             //when the objectPath is set -> the object is still available otherwise it was
                                             // deleted in the meantime
@@ -288,10 +288,10 @@ opendxp.settings.email.log = Class.create({
                                                 metadata.tdAttr = 'data-qtip="' + t('open') + '"';
                                                 return '<span onclick="opendxp.helpers.openElement(' + data.objectId + ', \'' + type + '\' , \''
                                                     + subtype + '\'); Ext.getCmp(\'email_log_params_panel\').close();" class="x-grid-cell-inner input_drop_target" style="display: block;">'
-                                                    + data.objectPath + '</span>';
+                                                    + Ext.util.Format.htmlEncode(data.objectPath) + '</span>';
                                             } else {
-                                                return '"' + data.objectClass + '" with Id: '
-                                                    + data.objectId + ' (deleted)';
+                                                return Ext.util.Format.htmlEncode('"' + data.objectClass + '" with Id: '
+                                                    + data.objectId + ' (deleted)');
                                             }
                                         }
                                     }
@@ -304,6 +304,20 @@ opendxp.settings.email.log = Class.create({
                             width: 620,
                             height: '90%',
                             title: t('parameters'),
+                            tbar: [{
+                                text: t('copy_parameters'),
+                                iconCls: 'opendxp_icon_copy',
+                                handler: function () {
+                                    Ext.Ajax.request({
+                                        url: url,
+                                        method: 'GET',
+                                        success: function (response) {
+                                            opendxp.helpers.copyEmailParameters(Ext.decode(response.responseText));
+                                            opendxp.helpers.showNotification(t('copy_parameters'), t('email_parameters_copied'), 'success');
+                                        }
+                                    });
+                                }
+                            }],
                             items: [this.tree],
                             layout: 'fit'
                         });
