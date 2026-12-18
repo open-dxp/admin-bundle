@@ -40,6 +40,16 @@ services:
 
     OpenDxp\Bundle\AdminBundle\Translation\AdminUserTranslator: ~
 
+    OpenDxp\Bundle\AdminBundle\Translation\SharedTranslationUsageCollector: ~
+
+    # records the shared translations rendered in editmode, see SharedTranslationHighlightingListener
+    OpenDxp\Bundle\AdminBundle\Translation\SharedTranslationUsageRecordingTranslator:
+        decorates: translator
+        # applied after the core translator decoration, so the final output is recorded
+        decoration_priority: -10
+        arguments:
+            $translator: '@.inner'
+
     #
     # GDPR Services
     #
