@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.11
+- [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
+
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
   1. Delete the entries with the subjects "OpenDXP lost password service" and "OpenDXP login invitation for …" from the email log, or wait 24 hours until their links have expired.
