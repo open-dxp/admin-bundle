@@ -26,6 +26,7 @@ use OpenDxp\Bundle\AdminBundle\Handler\User\GetTokenLoginLink\GetTokenLoginLinkH
 use OpenDxp\Bundle\AdminBundle\Handler\User\GetTokenLoginLink\GetTokenLoginLinkPayload;
 use OpenDxp\Bundle\AdminBundle\Handler\User\SendInvitationLink\SendInvitationLinkHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\User\SendInvitationLink\SendInvitationLinkPayload;
+use OpenDxp\Bundle\AdminBundle\Security\SecondFactorExemptTokens;
 use OpenDxp\Bundle\AdminBundle\Security\TrustedLoginLinkHostResolver;
 use OpenDxp\Bundle\AdminBundle\Tests\Application\Admin\MockAdminUserContext;
 use OpenDxp\Bundle\AdminBundle\Tests\Application\Host\MockGeneralHostProvider;
@@ -183,6 +184,7 @@ class LoginLinkTestCase extends TestCase
             hostResolver: $this->hostResolver(),
             requestStack: $this->requestStackFor($host),
             router: $router,
+            secondFactorExemptTokens: new SecondFactorExemptTokens(),
         );
 
         return $handler(new GetTokenLoginLinkPayload($user->getId()))->link;

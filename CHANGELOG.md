@@ -4,6 +4,7 @@
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
   1. Delete the entries with the subjects "OpenDXP lost password service" and "OpenDXP login invitation for …" from the email log, or wait 24 hours until their links have expired.
   2. Only if a listener of the lost password event sends its own mail: call `addSensitiveValues()` on that mail with the login URL of the event.
+- [SECURITY] [OPENDXP-SA-2026-082] Lost password and invitation links ask for the second factor
 
 ## 1.5.9
 - [BUGFIX] Asset update request applies only filename and parent
