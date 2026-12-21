@@ -408,14 +408,6 @@ input.cke_dialog_ui_input_tel {
     top:5px;
 }
 
-.opendxp_editable_block .x5-btn {
-    width: auto;
-    clear: none;
-    border-collapse: separate;
-    margin: 0;
-    table-layout: auto;
-}
-
 .opendxp_editable_renderlet {
     position: relative;
 }
@@ -424,18 +416,105 @@ input.cke_dialog_ui_input_tel {
     position: relative;
 }
 
-.opendxp_editable_snippet .x5-panel-body {
-	background:none;
-	overflow:hidden !important;
-}
-
-.opendxp_editable_renderlet .x5-panel-body {
-	overflow:hidden !important;
-	background:none;
-}
-
 .opendxp_editable_table {
     color: black !important;
+}
+
+.opendxp_editable_table .opendxp_editable_table_selected .x-grid-cell,
+.opendxp_editable_table .x-grid-cell.opendxp_editable_table_selected {
+    background-color: color-mix(in srgb, var(--color-opendxp-blue-a) 20%, var(--color-opendxp-white));
+}
+
+.opendxp_editable_table .x-grid-header-ct {
+    border-width: 0 1px;
+    background: transparent;
+}
+
+.opendxp_editable_table .x-column-header-inner {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    line-height: 12px;
+}
+
+.opendxp_editable_table .x-column-header-focus .x-column-header-inner:after {
+    display: none;
+}
+
+.opendxp_editable_table .opendxp_editable_table_handle,
+.opendxp_editable_table .x-column-header {
+    background: var(--color-opendxp-neutral-i);
+    color: var(--color-opendxp-neutral-f);
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+
+.opendxp_editable_table .opendxp_editable_table_handle {
+    position: relative;
+}
+
+.opendxp_editable_table .x-column-header {
+    border-right: 1px solid var(--color-opendxp-neutral-h);
+}
+
+/* ExtJS sets this class on an element inside of the header, where it would cover the handle */
+.opendxp_editable_table .x-column-header-over {
+    background: transparent;
+}
+
+.opendxp_editable_table .opendxp_editable_table_handle:hover,
+.opendxp_editable_table .x-column-header:hover {
+    background: var(--color-opendxp-neutral-g);
+    color: var(--color-opendxp-neutral-d);
+}
+
+.opendxp_editable_table .opendxp_editable_table_selected .opendxp_editable_table_handle,
+.opendxp_editable_table .x-column-header.opendxp_editable_table_selected {
+    background: var(--color-opendxp-blue-a);
+    color: var(--color-opendxp-white);
+}
+
+.opendxp_editable_table .x-column-header.opendxp_editable_table_corner {
+    background: var(--color-opendxp-neutral-i);
+    cursor: default;
+}
+
+/* three dots, drawn in the text color of the handle */
+.opendxp_editable_table .opendxp_editable_table_handle::before,
+.opendxp_editable_table .x-column-header::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, currentColor 1.5px, transparent 2px) center / 5px 5px;
+    pointer-events: none;
+}
+
+.opendxp_editable_table .opendxp_editable_table_handle::before {
+    width: 5px;
+    height: 15px;
+}
+
+.opendxp_editable_table .x-column-header::before {
+    width: 15px;
+    height: 5px;
+}
+
+.opendxp_editable_table .x-column-header.opendxp_editable_table_corner::before {
+    display: none;
+}
+
+.opendxp_editable_table .opendxp_editable_table_row_with_options .opendxp_editable_table_handle::before,
+.opendxp_editable_table .x-column-header.opendxp_editable_table_column_with_options::before {
+    width: 14px;
+    height: 14px;
+    background: url(/bundles/opendxpadmin/img/flat-color-icons/settings.svg) center / contain no-repeat;
+}
+
+.opendxp_editable_table .opendxp_editable_table_selected .opendxp_editable_table_handle::before,
+.opendxp_editable_table .x-column-header.opendxp_editable_table_selected::before {
+    filter: brightness(0) invert(1);
 }
 
 .opendxp_droptarget_input  {
@@ -520,9 +599,6 @@ input.cke_dialog_ui_input_tel {
 .opendxp_editable_video {
     position: relative;
 }
-.opendxp_editable_video.x5-masked {
-    min-height: 50px;
-}
 
 .opendxp_video_edit_button {
     position: absolute;
@@ -551,10 +627,6 @@ input.cke_dialog_ui_input_tel {
 
 .hasMetadata {
     color: var(--color-opendxp-red-a);
-}
-
-.opendxp_editable_multihref .x5-panel, .opendxp_editable_table .x5-panel {
-    border:1px solid var(--color-opendxp-black);
 }
 
 .opendxp_editable_select, .opendxp_editable_checkbox {

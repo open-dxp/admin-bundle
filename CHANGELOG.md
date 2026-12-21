@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+- [NEW FEATURE] [OPT-IN] Editors set options on a table editable, its rows and its columns in the editmode, see [Table Editable](https://github.com/open-dxp/opendxp/blob/1.x/doc/03_Documents/01_Editables/34_Table.md#table-row-and-column-options)
+  1. Add `tableOptions`, `rowOptions` or `columnOptions` to the configuration of the table editable, for example `"rowOptions": true`.
+- [ENHANCEMENT] The buttons that delete a row or a column of a table editable are active only when there is a selection
+- [CHORE] Require `open-dxp/opendxp` ^1.6
+
 ## 1.5.11
 - [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
 
