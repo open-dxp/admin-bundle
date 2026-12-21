@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- [NEW FEATURE] The editmode of a document highlights shared translations on request and opens them in the translation editor on click. A key translated only in a file gets a new row in the editor, to override it
+- [BUGFIX] Opening the admin translations while the shared translations are open (or the other way round) switches the domain of the translation editor. It showed the domain opened first before
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
   1. Delete the entries with the subjects "OpenDXP lost password service" and "OpenDXP login invitation for …" from the email log, or wait 24 hours until their links have expired.

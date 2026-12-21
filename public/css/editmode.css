@@ -695,3 +695,21 @@ input.cke_dialog_ui_input_tel {
 {
     cursor: move;
 }
+
+.opendxp_shared_translation_highlight {
+    position: absolute;
+    z-index: 10000;
+    box-sizing: border-box;
+    border: 2px solid #2a7fff;
+    background-color: rgba(42, 127, 255, 0.15);
+    cursor: pointer;
+}
+
+.opendxp_shared_translation_highlight:hover {
+    background-color: rgba(42, 127, 255, 0.35);
+}
+
+.opendxp_shared_translation_highlight_attribute {
+    border-style: dashed;
+    background-color: transparent;
+}
