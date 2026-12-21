@@ -95,13 +95,7 @@ class LoginLinkTestCase extends TestCase
 
     protected function invitationFrom(string $host, User $user): Mail
     {
-        $mailer = new MockMailer();
-        OpenDxp::getEventDispatcher()->addListener(
-            MailEvents::PRE_SEND,
-            static function (MailEvent $event) use ($mailer): void {
-                $event->setArgument('mailer', $mailer);
-            },
-        );
+        $mailer = $this->catchMails();
 
         $router = Container::get(RouterInterface::class);
         $handler = new SendInvitationLinkHandler(
@@ -129,6 +123,22 @@ class LoginLinkTestCase extends TestCase
             },
         );
 
+        $this->sendLostPassword($host, $user, $events);
+
+        return $link;
+    }
+
+    protected function lostPasswordMailFrom(string $host, User $user): Mail
+    {
+        $mailer = $this->catchMails();
+
+        $this->sendLostPassword($host, $user, new EventDispatcher());
+
+        return $mailer->sent[0];
+    }
+
+    private function sendLostPassword(string $host, User $user, EventDispatcher $events): void
+    {
         $handler = new LostPasswordHandler(
             resetPasswordLimiter: new RateLimiterFactory(
                 [
@@ -148,8 +158,19 @@ class LoginLinkTestCase extends TestCase
             clientIp: '127.0.0.1',
             isPost: true,
         ));
+    }
 
-        return $link;
+    private function catchMails(): MockMailer
+    {
+        $mailer = new MockMailer();
+        OpenDxp::getEventDispatcher()->addListener(
+            MailEvents::PRE_SEND,
+            static function (MailEvent $event) use ($mailer): void {
+                $event->setArgument('mailer', $mailer);
+            },
+        );
+
+        return $mailer;
     }
 
     protected function tokenLoginLinkFrom(string $host, User $user): string

@@ -102,6 +102,7 @@ final class LostPasswordHandler
                 if ($event->getSendMail()) {
                     $mail = Tool::getMail([$user->getEmail()], 'OpenDXP lost password service');
                     $mail->setIgnoreDebugMode(true);
+                    $mail->addSensitiveValues($loginUrl);
                     $mail->text("Login to OpenDXP and change your password using the following link. This temporary login link will expire in 24 hours: \r\n\r\n" . $loginUrl);
                     $mail->send();
                 }

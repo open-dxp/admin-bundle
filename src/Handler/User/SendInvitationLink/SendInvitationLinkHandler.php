@@ -88,6 +88,7 @@ final class SendInvitationLinkHandler
         try {
             $mail = Tool::getMail([$user->getEmail()], 'OpenDXP login invitation for ' . $domain);
             $mail->setIgnoreDebugMode(true);
+            $mail->addSensitiveValues($loginUrl);
             $mail->text("Login to OpenDXP and change your password using the following link. This temporary login link will expire in  24 hours: \r\n\r\n" . $loginUrl);
             $mail->send();
         } catch (\Symfony\Component\HttpKernel\Exception\BadRequestHttpException $e) {
