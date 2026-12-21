@@ -70,6 +70,7 @@ opendxp.document.editables.table = Class.create(opendxp.document.editable, {
             for (var i = 0; i < fields.length; i++) {
                 columns.push({
                     dataIndex: fields[i].name,
+                    renderer: value => Ext.String.htmlEncode(value),
                     editor: new Ext.form.TextField({
                         allowBlank: true
                     }),
