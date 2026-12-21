@@ -1931,22 +1931,19 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
 
 };
 
-opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY = 'opendxp_email_parameters_clipboard';
+opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY = 'email_parameters_clipboard';
 
 /**
- * Keeps the parameters of a sent email, as the email log lists them, to paste them into a test email
+ * Keeps the parameters of a sent email, as the email log lists them, to paste them into a test email.
+ * They stay in memory only, because they often contain personal data.
  */
 opendxp.helpers.copyEmailParameters = function (loggedParameters) {
-    localStorage.setItem(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY, JSON.stringify(loggedParameters || []));
+    opendxp.globalmanager.add(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY, Array.isArray(loggedParameters) ? loggedParameters : []);
 };
 
 opendxp.helpers.getCopiedEmailParameters = function () {
-    try {
-        var copiedParameters = JSON.parse(localStorage.getItem(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY));
-        return Array.isArray(copiedParameters) ? copiedParameters : [];
-    } catch (e) {
-        return [];
-    }
+    var copiedParameters = opendxp.globalmanager.get(opendxp.helpers.EMAIL_PARAMETERS_CLIPBOARD_KEY);
+    return Array.isArray(copiedParameters) ? copiedParameters : [];
 };
 
 /**
