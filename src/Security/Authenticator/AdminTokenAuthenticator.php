@@ -16,21 +16,34 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Security\Authenticator;
 
+use OpenDxp\Bundle\AdminBundle\Security\SecondFactorExemptTokens;
 use OpenDxp\Security\User\User;
 use OpenDxp\Tool\Authentication;
 use OpenDxp\Tool\Session;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
  */
 class AdminTokenAuthenticator extends AdminAbstractAuthenticator
 {
+    public function __construct(
+        EventDispatcherInterface $dispatcher,
+        RouterInterface $router,
+        TranslatorInterface $translator,
+        private readonly SecondFactorExemptTokens $secondFactorExemptTokens,
+    ) {
+        parent::__construct($dispatcher, $router, $translator);
+    }
+
     public function supports(Request $request): ?bool
     {
         return
@@ -40,10 +53,13 @@ class AdminTokenAuthenticator extends AdminAbstractAuthenticator
 
     public function authenticate(Request $request): Passport
     {
-        $openDxpUser = Authentication::authenticateToken($request->query->get('token'));
+        $token = $request->query->getString('token');
+        $openDxpUser = Authentication::authenticateToken($token);
 
         if ($openDxpUser) {
-            $openDxpUser->setTwoFactorAuthentication('required', false);
+            if ($this->secondFactorExemptTokens->consume($token)) {
+                $openDxpUser->setTwoFactorAuthentication('required', false);
+            }
 
             $userBadge = new UserBadge($openDxpUser->getUsername(), fn () => new User($openDxpUser));
 

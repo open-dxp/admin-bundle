@@ -18,6 +18,7 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\User\GetTokenLoginLink;
 
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
 use OpenDxp\Bundle\AdminBundle\Generator\CustomLoginUrlGenerator;
+use OpenDxp\Bundle\AdminBundle\Security\SecondFactorExemptTokens;
 use OpenDxp\Bundle\AdminBundle\Security\TrustedLoginLinkHostResolverInterface;
 use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
 use OpenDxp\Model\User;
@@ -37,6 +38,7 @@ final class GetTokenLoginLinkHandler
         private readonly TrustedLoginLinkHostResolverInterface $hostResolver,
         private readonly RequestStack $requestStack,
         private readonly RouterInterface $router,
+        private readonly SecondFactorExemptTokens $secondFactorExemptTokens,
     ) {
     }
 
@@ -62,6 +64,7 @@ final class GetTokenLoginLinkHandler
         }
 
         $token = Tool\Authentication::generateTokenByUser($user);
+        $this->secondFactorExemptTokens->add($token);
 
         $context = $this->router->getContext();
         $previousHost = $context->getHost();
