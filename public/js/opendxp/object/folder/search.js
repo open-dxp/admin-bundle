@@ -394,6 +394,7 @@ opendxp.object.search = Class.create(opendxp.object.helpers.gridTabAbstract, {
         gridHelper.applyGridEvents(this.grid);
 
         this.pagingtoolbar = opendxp.helpers.grid.buildDefaultPagingToolbar(this.store, {pageSize: itemsPerPage});
+        this.addBatchEditButtons();
 
         this.editor = new Ext.Panel({
             layout: "border",

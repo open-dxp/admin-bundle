@@ -7,6 +7,7 @@
 - [SECURITY] [OPENDXP-SA-2026-082] Lost password and invitation links ask for the second factor
 
 ## 1.5.9
+- [ENHANCEMENT] A batch edit in the data object grid or the asset grid can be undone. After the batch, "Undo last batch edit" in the toolbar of the grid restores the version before the batch for each edited element. An element changed after the batch edit is skipped. The undo needs the `versions` permission and the rights of a save. "My batch edits" in the same toolbar lists the batch edits of the user of the last 7 days, also after the grid was closed, and undoes any of them. Only the user who ran the batch can undo it. The versions of the batch edit and of its undo carry a note with the batch id
 - [BUGFIX] Asset update request applies only filename and parent
 - [BUGFIX] A select with dynamic options strips HTML from the options it reloads on focus, as it does on the first load
 - [BUGFIX] The preview of a data object with the main site selected hands the main site to the link generator. It handed the first site before

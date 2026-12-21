@@ -171,6 +171,7 @@ opendxp.asset.listfolder = Class.create(opendxp.asset.helpers.gridTabAbstract, {
         var gridColumns = gridHelper.getGridColumns();
 
         this.pagingtoolbar = opendxp.helpers.grid.buildDefaultPagingToolbar(this.store, {pageSize: itemsPerPage});
+        this.addBatchEditButtons();
 
         this.checkboxOnlyDirectChildren = new Ext.form.Checkbox({
             name: "onlyDirectChildren",
