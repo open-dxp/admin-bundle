@@ -656,155 +656,401 @@ opendxp.element.helpers.gridColumnConfig = {
         this.batchWin.updateLayout();
     },
 
-    batchProcess: function (jobs, append,  remove, editor, fieldInfo, initial, onlySelected) {
-        if (initial) {
-            this.batchErrors = [];
-            this.batchJobCurrent = 0;
-            this.batchOnlySelected = onlySelected;
+    batchProcess: function (jobs, append, remove, editor, fieldInfo, initial, onlySelected) {
+        var newValue = editor.getValue();
 
-            var newValue = editor.getValue();
+        var valueType = "primitive";
+        if (newValue && typeof newValue == "object") {
+            newValue = Ext.encode(newValue);
+            valueType = "object";
+        }
 
-            var valueType = "primitive";
-            if (newValue && typeof newValue == "object") {
-                newValue = Ext.encode(newValue);
-                valueType = "object";
+        var batchParameters = {
+            batchId: this.generateBatchId(),
+            name: fieldInfo.dataIndex,
+            value: newValue,
+            valueType: valueType,
+            language: this.gridLanguage
+        };
+        if (append) {
+            batchParameters.append = 1;
+        }
+        if (remove) {
+            batchParameters.remove = 1;
+        }
+
+        this.batchOnlySelected = onlySelected;
+        this.batchWin.close();
+
+        this.runBatchJobs(jobs, function (job, callback) {
+            Ext.Ajax.request({
+                url: this.batchProcessUrl,
+                method: 'PUT',
+                params: {
+                    data: Ext.encode(Ext.apply({job: job}, batchParameters))
+                },
+                success: callback,
+                failure: callback
+            });
+        }.bind(this), function (succeededJobs) {
+            if (succeededJobs.length > 0) {
+                this.offerBatchUndo(batchParameters.batchId, succeededJobs);
             }
+        }.bind(this));
+    },
 
-            this.batchParameters = {
-                name: fieldInfo.dataIndex,
-                value: newValue,
-                valueType: valueType,
-                language: this.gridLanguage
-            };
+    /**
+     * Sends one request per job, one after the other, and shows the progress. A job that fails does not stop the
+     * remaining jobs. onComplete gets the jobs that succeeded.
+     */
+    runBatchJobs: function (jobs, sendJob, onComplete) {
+        var errors = [];
+        var succeededJobs = [];
+        var currentJobIndex = 0;
+        var isCancelled = false;
 
+        var progressBar = new Ext.ProgressBar({
+            text: t('initializing'),
+            style: "margin-top: 0px;",
+            width: 500
+        });
 
-            this.batchWin.close();
-
-            this.batchProgressBar = new Ext.ProgressBar({
-                text: t('initializing'),
-                style: "margin-top: 0px;",
-                width: 500
-            });
-
-            this.cancelBtn = Ext.create('Ext.Button', {
-                scale: 'small',
-                text: t('cancel'),
-                tooltip: t('cancel'),
-                icon : '/bundles/opendxpadmin/img/flat-color-icons/cancel.svg',
-                style: 'margin-left:5px;height:30px',
-                handler: () => {
-                    // Stop the batch processing
-                    this.batchJobCurrent = Infinity;
-                }
-            });
-
-            this.progressPanel = Ext.create('Ext.panel.Panel', {
+        var progressWindow = new Ext.Window({
+            title: t('batch_operation'),
+            items: [Ext.create('Ext.panel.Panel', {
                 layout: {
                     type: 'hbox',
                 },
                 items: [
-                    this.batchProgressBar,
-                    this.cancelBtn
+                    progressBar,
+                    Ext.create('Ext.Button', {
+                        scale: 'small',
+                        text: t('cancel'),
+                        tooltip: t('cancel'),
+                        icon: '/bundles/opendxpadmin/img/flat-color-icons/cancel.svg',
+                        style: 'margin-left:5px;height:30px',
+                        handler: function () {
+                            isCancelled = true;
+                        }
+                    })
                 ],
-            });
+            })],
+            layout: 'fit',
+            width: 650,
+            bodyStyle: "padding: 10px;",
+            closable: false,
+            plain: true,
+            modal: true
+        });
+        progressWindow.show();
 
-            this.batchProgressWin = new Ext.Window({
-                title: t('batch_operation'),
-                items: [this.progressPanel],
-                layout: 'fit',
-                width: 650,
-                bodyStyle: "padding: 10px;",
-                closable: false,
-                plain: true,
-                modal: true
-            });
+        var processNextJob = function () {
+            if (isCancelled || currentJobIndex >= jobs.length) {
+                progressWindow.close();
+                this.reloadAfterBatch();
+                onComplete(succeededJobs);
 
-            this.batchProgressWin.show();
+                if (errors.length > 0) {
+                    Ext.Msg.alert(t("error"), t("error_jobs") + ":<br>" + errors.join("<br>"));
+                }
 
+                // Due to some ExtJS bug, when using a lock, the selection is visually cleared after batch operation
+                // To avoid confusion and disalignment on what we see from what is actually selected, everything is unselected
+                if (this.grid.hasOwnProperty('enableLocking') && this.grid.enableLocking) {
+                    this.grid.getSelectionModel().deselectAll();
+                }
+
+                return;
+            }
+
+            var status = currentJobIndex / jobs.length;
+            progressBar.updateProgress(status, Math.ceil(status * 100) + "%");
+
+            var job = jobs[currentJobIndex];
+            sendJob(job, function (response) {
+                var errorMessage = this.getBatchJobErrorMessage(response);
+                if (errorMessage === null) {
+                    succeededJobs.push(job);
+                } else {
+                    errors.push(Ext.util.Format.htmlEncode(job + ' - ' + errorMessage));
+                }
+
+                currentJobIndex++;
+                window.setTimeout(processNextJob, this.batchJobDelay);
+            }.bind(this));
+        }.bind(this);
+
+        processNextJob();
+    },
+
+    getBatchJobErrorMessage: function (response) {
+        var responseData = null;
+        try {
+            responseData = Ext.decode(response.responseText);
+        } catch (e) {
+            return 'Not Successful';
         }
 
-        if (this.batchJobCurrent >= jobs.length) {
-            this.batchProgressWin.close();
-            if (this.batchOnlySelected) {
-                const store = this.pagingtoolbar.getStore();
-                store.loadPage(store.currentPage, {
-                    callback: () => {
-                        if (store.getCount() === 0 && store.currentPage > 1) {
-                            this.pagingtoolbar.moveFirst();
-                        }
+        if (!responseData || responseData.success) {
+            return null;
+        }
+
+        return responseData.message ? responseData.message : 'Not Successful';
+    },
+
+    reloadAfterBatch: function () {
+        if (this.batchOnlySelected) {
+            const store = this.pagingtoolbar.getStore();
+            store.loadPage(store.currentPage, {
+                callback: () => {
+                    if (store.getCount() === 0 && store.currentPage > 1) {
+                        this.pagingtoolbar.moveFirst();
                     }
-                });
-            } else {
-                this.pagingtoolbar.moveFirst();
-            }
-            try {
-                var tree = opendxp.globalmanager.get("layout_object_tree").tree;
-                tree.getStore().load({
-                    node: tree.getRootNode()
-                });
-            } catch (e) {
-                console.log(e);
-            }
-
-            // error handling
-            if (this.batchErrors.length > 0) {
-                var jobErrors = [];
-                for (var i = 0; i < this.batchErrors.length; i++) {
-                    jobErrors.push(this.batchErrors[i].job + ' - ' + this.batchErrors[i].error);
                 }
-                Ext.Msg.alert(t("error"), t("error_jobs") + ":<br>" + jobErrors.join("<br>"));
-            }
+            });
+        } else {
+            this.pagingtoolbar.moveFirst();
+        }
+        try {
+            var tree = opendxp.globalmanager.get("layout_object_tree").tree;
+            tree.getStore().load({
+                node: tree.getRootNode()
+            });
+        } catch (e) {
+            console.log(e);
+        }
+    },
 
-            // Due to some ExtJS bug, when using a lock, the selection is visually cleared after batch operation
-            // To avoid confusion and disalignment on what we see from what is actually selected, everything is unselected
-            if (this.grid.hasOwnProperty('enableLocking') && this.grid.enableLocking){
-                this.grid.getSelectionModel().deselectAll();
-            }
+    generateBatchId: function () {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
 
+        // crypto.randomUUID() needs a secure context, crypto.getRandomValues() does not
+        return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, function (digit) {
+            return (digit ^ window.crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> digit / 4).toString(16);
+        });
+    },
+
+    /**
+     * Shows an undo button in the paging toolbar for the last batch edit of this grid.
+     */
+    offerBatchUndo: function (batchId, jobs) {
+        this.lastBatchEdit = {
+            batchId: batchId,
+            jobs: jobs
+        };
+
+        var batchUndoButton = this.getBatchUndoButton();
+        batchUndoButton.setTooltip(sprintf(t('batch_undo_tooltip'), jobs.length));
+        batchUndoButton.show();
+
+        opendxp.helpers.showNotification(t('batch_applied'), t('batch_undo_available'), 'success');
+    },
+
+    /**
+     * The undo button of the current paging toolbar. A grid that is built again gets a new paging toolbar.
+     */
+    getBatchUndoButton: function () {
+        if (!this.batchUndoButton || this.batchUndoButton.destroyed || !this.pagingtoolbar.contains(this.batchUndoButton)) {
+            this.batchUndoButton = Ext.create('Ext.Button', {
+                text: t('batch_undo'),
+                iconCls: 'opendxp_icon_revert',
+                hidden: true,
+                handler: this.confirmBatchUndo.bind(this)
+            });
+            this.pagingtoolbar.add(this.batchUndoButton);
+        }
+
+        return this.batchUndoButton;
+    },
+
+    confirmBatchUndo: function () {
+        if (!this.lastBatchEdit) {
             return;
         }
 
-        var status = (this.batchJobCurrent / jobs.length);
-        var percent = Math.ceil(status * 100);
-        this.batchProgressBar.updateProgress(status, percent + "%");
-
-        this.batchParameters.job = jobs[this.batchJobCurrent];
-        if (append) {
-            this.batchParameters.append = 1;
-        }
-        if (remove) {
-            this.batchParameters.remove = 1;
-        }
-
-        Ext.Ajax.request({
-            url: this.batchProcessUrl,
-            method: 'PUT',
-            params: {
-                data: Ext.encode(this.batchParameters)
-            },
-            success: function (jobs, currentJob, response) {
-
-                try {
-                    var rdata = Ext.decode(response.responseText);
-                    if (rdata) {
-                        if (!rdata.success) {
-                            throw "not successful";
-                        }
-                    }
-                } catch (e) {
-                    this.batchErrors.push({
-                        job: currentJob,
-                        error: (typeof(rdata.message) !== "undefined" && rdata.message) ?
-                            rdata.message : 'Not Successful'
-                    });
+        Ext.Msg.confirm(
+            t('batch_undo'),
+            sprintf(t('batch_undo_confirmation'), `<b>${new Intl.NumberFormat(navigator.language).format(this.lastBatchEdit.jobs.length)}</b>`),
+            function (button) {
+                if (button === 'yes') {
+                    this.undoLastBatchEdit();
                 }
+            }.bind(this)
+        );
+    },
 
-                window.setTimeout(function () {
-                    this.batchJobCurrent++;
-                    this.batchProcess(jobs, append, remove);
-                }.bind(this), this.batchJobDelay);
-            }.bind(this, jobs, this.batchParameters.job)
+    undoLastBatchEdit: function () {
+        var batchEdit = this.lastBatchEdit;
+
+        this.undoBatchEdit(
+            batchEdit.batchId,
+            this.objecttype === 'asset' ? 'asset' : 'object',
+            batchEdit.jobs,
+            function () {}
+        );
+    },
+
+    /**
+     * Restores the version before the batch edit, element by element. onComplete gets the element ids that were
+     * restored.
+     */
+    undoBatchEdit: function (batchId, elementType, elementIds, onComplete) {
+        var undoUrl = Routing.generate('opendxp_admin_element_undobatchedit');
+
+        if (this.lastBatchEdit && this.lastBatchEdit.batchId === batchId) {
+            this.lastBatchEdit = null;
+            this.getBatchUndoButton().hide();
+        }
+
+        this.runBatchJobs(elementIds, function (elementId, callback) {
+            Ext.Ajax.request({
+                url: undoUrl,
+                method: 'PUT',
+                params: {
+                    batchId: batchId,
+                    elementType: elementType,
+                    elementId: elementId
+                },
+                success: callback,
+                failure: callback
+            });
+        }, onComplete);
+    },
+
+    /**
+     * Adds the buttons for the batch edits of the user to the paging toolbar of the grid.
+     */
+    addBatchEditButtons: function () {
+        this.pagingtoolbar.add('-');
+        this.pagingtoolbar.add(Ext.create('Ext.Button', {
+            text: t('batch_edits'),
+            iconCls: 'opendxp_icon_versions',
+            handler: this.openBatchEditList.bind(this)
+        }));
+        this.getBatchUndoButton();
+    },
+
+    /**
+     * Lists the batch edits of the user that can still be undone, from any grid.
+     */
+    openBatchEditList: function () {
+        var numberFormat = new Intl.NumberFormat(navigator.language);
+
+        var store = Ext.create('Ext.data.Store', {
+            fields: ['batchId', 'elementType', 'className', 'fieldName', 'language', 'operation', 'createdAt', 'elementCount', 'pendingElementIds'],
+            proxy: {
+                type: 'ajax',
+                url: Routing.generate('opendxp_admin_element_batchedits'),
+                reader: {
+                    type: 'json',
+                    rootProperty: 'data'
+                }
+            },
+            autoLoad: true
         });
+
+        var batchEditGrid = Ext.create('Ext.grid.Panel', {
+            store: store,
+            viewConfig: {
+                emptyText: t('batch_edits_empty'),
+                deferEmptyText: false
+            },
+            columns: [{
+                text: t('date'),
+                dataIndex: 'createdAt',
+                width: 170,
+                renderer: function (createdAt) {
+                    return Ext.Date.format(new Date(createdAt * 1000), opendxp.globalmanager.get('localeDateTime').getDateTimeFormat());
+                }
+            }, {
+                text: t('type'),
+                dataIndex: 'elementType',
+                width: 160,
+                renderer: function (elementType, metaData, record) {
+                    var className = record.get('className');
+
+                    return Ext.util.Format.htmlEncode(t(elementType) + (className ? ' (' + className + ')' : ''));
+                }
+            }, {
+                text: t('field'),
+                dataIndex: 'fieldName',
+                flex: 1,
+                renderer: function (fieldName, metaData, record) {
+                    var language = record.get('language');
+
+                    return Ext.util.Format.htmlEncode(fieldName + (language ? ' (' + language + ')' : ''));
+                }
+            }, {
+                text: t('batch_edits_operation'),
+                dataIndex: 'operation',
+                width: 110,
+                renderer: function (operation) {
+                    return Ext.util.Format.htmlEncode(t('batch_edits_operation_' + operation));
+                }
+            }, {
+                text: t('batch_edits_elements'),
+                dataIndex: 'pendingElementIds',
+                width: 150,
+                align: 'right',
+                renderer: function (pendingElementIds, metaData, record) {
+                    return numberFormat.format(pendingElementIds.length) + ' / ' + numberFormat.format(record.get('elementCount'));
+                }
+            }, {
+                xtype: 'actioncolumn',
+                menuText: t('batch_edits_undo'),
+                width: 40,
+                items: [{
+                    tooltip: t('batch_edits_undo'),
+                    iconCls: 'opendxp_icon_revert',
+                    handler: function (grid, rowIndex) {
+                        var batchEdit = grid.getStore().getAt(rowIndex);
+                        var pendingElementIds = batchEdit.get('pendingElementIds');
+
+                        Ext.Msg.confirm(
+                            t('batch_edits_undo'),
+                            sprintf(t('batch_undo_confirmation'), `<b>${numberFormat.format(pendingElementIds.length)}</b>`),
+                            function (button) {
+                                if (button === 'yes') {
+                                    this.undoBatchEdit(batchEdit.get('batchId'), batchEdit.get('elementType'), pendingElementIds, function () {
+                                        store.reload();
+                                    });
+                                }
+                            }.bind(this)
+                        );
+                    }.bind(this)
+                }]
+            }]
+        });
+
+        var batchEditWindow = Ext.create('Ext.window.Window', {
+            title: t('batch_edits'),
+            iconCls: 'opendxp_icon_versions',
+            width: 800,
+            height: 400,
+            modal: true,
+            layout: 'fit',
+            items: [batchEditGrid],
+            tbar: [{
+                xtype: 'tbtext',
+                text: t('batch_edits_info')
+            }, '->', {
+                text: t('refresh'),
+                iconCls: 'opendxp_icon_reload',
+                handler: function () {
+                    store.reload();
+                }
+            }],
+            buttons: [{
+                text: t('close'),
+                iconCls: 'opendxp_icon_cancel',
+                handler: function () {
+                    batchEditWindow.close();
+                }
+            }]
+        });
+        batchEditWindow.show();
     },
 
     startExport: function () {

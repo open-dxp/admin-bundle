@@ -45,6 +45,7 @@ use OpenDxp\Bundle\AdminBundle\Handler\Element\GetSubtype\GetSubtypeHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\GetSubtype\GetSubtypePayload;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\GetVersions\GetVersionsHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\GetVersions\GetVersionsPayload;
+use OpenDxp\Bundle\AdminBundle\Handler\Element\ListBatchEdits\ListBatchEditsHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\LockElement\LockElementHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\LockElement\LockElementPayload;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\NoteListPayload;
@@ -52,6 +53,8 @@ use OpenDxp\Bundle\AdminBundle\Handler\Element\ReplaceAssignments\ReplaceAssignm
 use OpenDxp\Bundle\AdminBundle\Handler\Element\ReplaceAssignments\ReplaceAssignmentsPayload;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\TypePath\TypePathHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\TypePath\TypePathPayload;
+use OpenDxp\Bundle\AdminBundle\Handler\Element\UndoBatchEdit\UndoBatchEditHandler;
+use OpenDxp\Bundle\AdminBundle\Handler\Element\UndoBatchEdit\UndoBatchEditPayload;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\UnlockElement\UnlockElementHandler;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\UnlockElement\UnlockElementPayload;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\UnlockElements\UnlockElementsHandler;
@@ -215,6 +218,22 @@ class ElementController extends AdminAbstractController
         $handler($payload);
 
         return $this->apiOk();
+    }
+
+    #[Route('/element/undo-batch-edit', name: 'opendxp_admin_element_undobatchedit', methods: ['PUT'])]
+    public function undoBatchEditAction(
+        UndoBatchEditHandler $handler,
+        UndoBatchEditPayload $payload,
+    ): JsonResponse {
+        $handler($payload);
+
+        return $this->apiOk();
+    }
+
+    #[Route('/element/batch-edits', name: 'opendxp_admin_element_batchedits', methods: ['GET'])]
+    public function batchEditsAction(ListBatchEditsHandler $handler): JsonResponse
+    {
+        return $this->apiJson($handler());
     }
 
     #[Route('/element/get-nice-path', name: 'opendxp_admin_element_getnicepath', methods: ['POST'])]

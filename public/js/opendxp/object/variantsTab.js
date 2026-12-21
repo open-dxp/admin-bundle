@@ -174,6 +174,7 @@ opendxp.object.variantsTab = Class.create(opendxp.object.helpers.gridTabAbstract
         });
 
         this.pagingtoolbar = opendxp.helpers.grid.buildDefaultPagingToolbar(this.store, {pageSize: itemsPerPage});
+        this.addBatchEditButtons();
 
 
         this.cellEditing = Ext.create('Ext.grid.plugin.CellEditing', {

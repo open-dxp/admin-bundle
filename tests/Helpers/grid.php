@@ -22,7 +22,7 @@ use OpenDxp\Test\Factory\UserFactory;
 use OpenDxp\TestFoundation\Admin;
 use OpenDxp\TestFoundation\Container;
 
-function executeObjectBatch(int $id, string $name, string|bool $value): void
+function executeObjectBatch(int $id, string $name, string|bool $value, ?string $batchId = null): void
 {
     Container::get(ExecuteBatchHandler::class)(new ExecuteBatchPayload(
         params: [
@@ -31,6 +31,7 @@ function executeObjectBatch(int $id, string $name, string|bool $value): void
             'value' => $value,
             'valueType' => 'primitive',
             'language' => 'en',
+            'batchId' => $batchId,
         ],
         locale: 'en',
         hasData: true,

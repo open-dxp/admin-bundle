@@ -152,6 +152,7 @@ services:
     OpenDxp\Bundle\AdminBundle\Resolver\Grid\DataObjectGridColumnConfigResolver: ~
     OpenDxp\Bundle\AdminBundle\Service\Grid\GridExportService: ~
     OpenDxp\Bundle\AdminBundle\Service\Grid\GridBatchService: ~
+    OpenDxp\Bundle\AdminBundle\Service\Grid\GridBatchUndoService: ~
 
     OpenDxp\Bundle\AdminBundle\Service\Cache\OpenDxpCacheClearingService: ~
     OpenDxp\Bundle\AdminBundle\Service\Cache\SymfonyCacheClearingService: ~

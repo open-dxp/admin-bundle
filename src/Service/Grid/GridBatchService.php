@@ -36,6 +36,7 @@ final class GridBatchService
         private readonly GridHelperService $gridHelperService,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly CurrentControllerContextInterface $currentControllerContext,
+        private readonly GridBatchUndoService $gridBatchUndoService,
     ) {
     }
 
@@ -181,7 +182,12 @@ final class GridBatchService
         $this->eventDispatcher->dispatch($metadataEvent, AdminEvents::ASSET_METADATA_PRE_SET);
 
         $asset->setMetadataRaw($metadata);
-        $asset->save();
+        $this->saveRecordingUndo(
+            $asset,
+            $data['batchId'] ?? null,
+            $adminUser,
+            new GridBatchEditDescription($name, GridBatchEditDescription::OPERATION_SET, $language),
+        );
     }
 
     /**
@@ -350,6 +356,43 @@ final class GridBatchService
         // don't check for mandatory fields here
         $object->setOmitMandatoryCheck(!$object->isPublished());
         $object->setUserModification($adminUser->getId());
-        $object->save();
+        $this->saveRecordingUndo(
+            $object,
+            $params['batchId'] ?? null,
+            $adminUser,
+            new GridBatchEditDescription(
+                $name,
+                match (true) {
+                    (bool) $remove => GridBatchEditDescription::OPERATION_REMOVE,
+                    (bool) $append => GridBatchEditDescription::OPERATION_APPEND,
+                    default => GridBatchEditDescription::OPERATION_SET,
+                },
+                $params['language'] ?: null,
+            ),
+        );
+    }
+
+    /**
+     * Saves the element of a batch job. With a batch id, the version the job started from is remembered,
+     * so that the batch can be undone.
+     */
+    private function saveRecordingUndo(
+        DataObject\Concrete|Asset $element,
+        mixed $batchId,
+        User $adminUser,
+        GridBatchEditDescription $description,
+    ): void {
+        if (
+            !GridBatchUndoService::isValidBatchId($batchId)
+            || !$this->gridBatchUndoService->canRecord($batchId, $adminUser)
+        ) {
+            $element->save();
+
+            return;
+        }
+
+        $previousVersionId = $this->gridBatchUndoService->findCurrentVersionId($element);
+        $element->save(['versionNote' => GridBatchUndoService::buildVersionNote($batchId)]);
+        $this->gridBatchUndoService->record($batchId, $element, $previousVersionId, $adminUser, $description);
     }
 }
