@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0
+## 1.5.11
 - [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
 - [BUGFIX] The version comparison of a data object shows the localized fields of field collections and object bricks and the values of classification stores by their type in both columns, a video as a thumbnail and a password as a mask. It marks changed localized fields of object bricks and no longer marks unchanged empty localized fields of field collections
 - [BUGFIX] The version comparison of a data object shows field collection items that were added or removed with an empty column on the other side
