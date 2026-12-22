@@ -33,13 +33,18 @@ final class TestMediaPageFactory extends AbstractDataObjectFactory
         return TestMediaPage::class;
     }
 
-    public function withVideoSection(VideoAsset $asset, string $language): static
+    public static function video(VideoAsset $asset): Video
     {
         $video = new Video();
         $video->setType('asset');
         $video->setData($asset);
 
-        return $this->withSection($language, ['video' => $video]);
+        return $video;
+    }
+
+    public function withVideoSection(VideoAsset $asset, string $language): static
+    {
+        return $this->withSection($language, ['video' => self::video($asset)]);
     }
 
     /**

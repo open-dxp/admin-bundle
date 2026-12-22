@@ -148,7 +148,7 @@
                                             {% endif %}
                                             {% set isActiveInOneVersionOnly = activeGroups1[activeGroupId] is not defined or activeGroups2[activeGroupId] is not defined %}
                                             {% set fieldIsEqual = keyDef is instanceof('\\OpenDxp\\Model\\DataObject\\ClassDefinition\\Data\\EqualComparisonInterface') and not keyDef.isEqual(keyData1, keyData2) or isActiveInOneVersionOnly ? 'modified' : '' %}
-                                            <td class="{{ fieldIsEqual }}">{{ preview2 }}</td>
+                                            <td class="{{ fieldIsEqual }}">{{ preview2 | raw }}</td>
                                         </tr>
                                     {% endfor %}
                                 {% endif %}
@@ -211,8 +211,8 @@
                                         {% if isImportPreview is not defined or isNew is not defined %}
                                             <td>{{ v1 | raw }}</td>
                                         {% endif %}
-                                        {% set fieldIsEqual = localizedFieldDefinition is instanceof('\\OpenDxp\\Model\\DataObject\\ClassDefinition\\Data\\EqualComparisonInterface') and not localizedFieldDefinition.isEqual(localizedBrickValue1, localizedBrickValue2) ? 'modified1' : '' %}
-                                        <td class="{{ fieldIsEqual }}">{{ v2 }}</td>
+                                        {% set fieldIsEqual = localizedFieldDefinition is instanceof('\\OpenDxp\\Model\\DataObject\\ClassDefinition\\Data\\EqualComparisonInterface') and not localizedFieldDefinition.isEqual(localizedBrickValue1, localizedBrickValue2) ? 'modified' : '' %}
+                                        <td class="{{ fieldIsEqual }}">{{ v2 | raw }}</td>
                                     </tr>
                                 {% endfor %}
                                 {% set break = true %}
@@ -312,7 +312,7 @@
                                         <td>{{ fieldItem1.type }} - {{ lfd.getTitle()|trans([],'admin') }} ({{ language }})</td>
                                         <td>{{ fieldItem1.fieldName }} - {{ lfd.getName() }}/{{ language }}</td>
                                         <td>{{ lfd.getVersionPreview(localizedValue1)|raw }}</td>
-                                        <td class="{{ fieldIsEqual }}">{{ lfd.getVersionPreview(localizedValue2)|raw }}</td>
+                                        <td class="{{ fieldIsEqual }}">{% if ffkey2 is not null %}{{ lfd.getVersionPreview(localizedValue2)|raw }}{% endif %}</td>
                                     </tr>
                                 {% endfor %}
                             {% endfor %}

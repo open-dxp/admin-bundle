@@ -1,12 +1,9 @@
 # Changelog
 
-## 1.5.11
+## 1.6.0
 - [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
-- [BUGFIX] The version comparison of a data object shows each localized field of a field collection by its type, a video as a thumbnail. A video failed with an error before, as did a multiselect or a table that is empty in one language
-- [BUGFIX] The version comparison of a data object no longer marks an empty localized field of a field collection as modified when it did not change. An empty video or an unchecked checkbox was marked in every comparison before
-- [BUGFIX] The version comparison of a data object shows a field collection item as new when the older version has no item of the same type at its position: the older column is empty and its values are marked as modified. Its localized fields showed the newer values on both sides before, or the comparison could leave the item out when the older version had items too
-- [BUGFIX] The version comparison of a data object shows a field collection item as removed when the newer version has no item of the same type at its position: the newer column is empty and its values are marked as modified. Its newer column showed the values of the previously compared item before, or all its localized fields were shown as a single row
-- [BUGFIX] The version comparison of a data object shows a localized password of a field collection as a mask. It showed the password or its hash before
+- [BUGFIX] The version comparison of a data object shows the localized fields of field collections and object bricks and the values of classification stores by their type in both columns, a video as a thumbnail and a password as a mask. It marks changed localized fields of object bricks and no longer marks unchanged empty localized fields of field collections
+- [BUGFIX] The version comparison of a data object shows field collection items that were added or removed with an empty column on the other side
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
