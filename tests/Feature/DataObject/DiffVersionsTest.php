@@ -151,6 +151,38 @@ it('shows a field collection item that an item of another type replaces as remov
         ->assertElementCount('td:contains("second")', 2);
 });
 
+it('shows a localized password of a field collection item as a mask', function () {
+    $page = TestMediaPageFactory::new()
+        ->withSection('de', ['secret' => 'first-secret'])
+        ->create();
+    $olderVersion = $page->getLatestVersion(includingPublished: true);
+    $page->getSections()->get(0)->setSecret('second-secret', 'de');
+    $newerVersion = $page->saveVersion(isAutoSave: true);
+
+    compareVersions($olderVersion, $newerVersion)
+        ->assertStatus(200)
+        ->assertElementCount('tr:contains("secret/de") td:contains("******")', 2)
+        ->assertNotContains('second-secret')
+        ->assertNotContains('$2y$');
+});
+
+it('shows a localized password of a field collection item that the newer version adds as a mask', function () {
+    $page = TestMediaPageFactory::new()
+        ->withSection('de', ['secret' => 'first-secret'])
+        ->create();
+    $sections = $page->getSections();
+    $page->setSections(null);
+    $olderVersion = $page->saveVersion();
+    $sections->get(0)->setSecret('added-secret', 'de');
+    $page->setSections($sections);
+    $newerVersion = $page->saveVersion();
+
+    compareVersions($olderVersion, $newerVersion)
+        ->assertStatus(200)
+        ->assertSeeElement('tr:contains("secret/de") td.modified:contains("******")')
+        ->assertNotContains('added-secret');
+});
+
 it('shows a localized text of a field collection item escaped', function () {
     $page = TestMediaPageFactory::new()
         ->withSection('de', ['title' => '<b>bold</b>'])
