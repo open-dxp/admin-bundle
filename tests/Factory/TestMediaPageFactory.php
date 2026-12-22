@@ -18,6 +18,7 @@ namespace OpenDxp\Bundle\AdminBundle\Tests\Factory;
 
 use OpenDxp\Model\Asset\Video as VideoAsset;
 use OpenDxp\Model\DataObject\Data\Video;
+use OpenDxp\Model\DataObject\Fieldcollection;
 use OpenDxp\Model\DataObject\Fieldcollection\Data\TestMediaSection;
 use OpenDxp\Model\DataObject\TestMediaPage;
 use OpenDxp\Test\Factory\AbstractDataObjectFactory;
@@ -46,12 +47,18 @@ final class TestMediaPageFactory extends AbstractDataObjectFactory
      */
     public function withSection(string $language, array $values): static
     {
-        $section = new TestMediaSection();
+        return $this->afterInstantiate(
+            static function (TestMediaPage $page) use ($language, $values): void {
+                $section = new TestMediaSection();
 
-        foreach ($values as $field => $value) {
-            $section->set($field, $value, $language);
-        }
+                foreach ($values as $field => $value) {
+                    $section->set($field, $value, $language);
+                }
 
-        return $this->withFieldcollection('sections', $section);
+                $sections = $page->getSections() ?? new Fieldcollection([], 'sections');
+                $sections->add($section);
+                $page->setSections($sections);
+            }
+        );
     }
 }

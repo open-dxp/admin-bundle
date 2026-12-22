@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Tests\Feature\DataObject;
 
 use OpenDxp\Bundle\AdminBundle\Tests\Factory\TestMediaPageFactory;
+use OpenDxp\Model\DataObject\Fieldcollection\Data\TestFeature;
 use OpenDxp\Model\Version;
 use OpenDxp\Test\Factory\AssetVideoFactory;
 use OpenDxp\Test\Factory\UserFactory;
@@ -40,10 +41,11 @@ it('shows a localized video of a field collection item that both versions hold',
         ->create();
     $olderVersion = $page->saveVersion();
     $newerVersion = $page->saveVersion();
+    $thumbnail = sprintf('img[src*="get-video-thumbnail?id=%d&"]', $asset->getId());
 
     compareVersions($olderVersion, $newerVersion)
         ->assertStatus(200)
-        ->assertSeeElement(sprintf('img[src*="get-video-thumbnail?id=%d&"]', $asset->getId()));
+        ->assertElementCount($thumbnail, 2);
 });
 
 it('marks no unchanged empty localized field of a field collection item as modified', function () {
@@ -58,7 +60,7 @@ it('marks no unchanged empty localized field of a field collection item as modif
         ->assertNotSeeElement('td.modified');
 });
 
-it('marks a localized boolean select of a field collection item as modified that changes from no to empty', function () {
+it('marks a localized boolean select of a field collection item that changes from no to empty as modified', function () {
     $page = TestMediaPageFactory::new()
         ->withSection('de', ['approved' => false])
         ->create();
@@ -88,6 +90,65 @@ it('shows a localized video of a field collection item that the newer version ad
         ->assertStatus(200)
         ->assertElementCount($thumbnail, 1)
         ->assertSeeElement('td.modified ' . $thumbnail);
+});
+
+it('shows a localized video of a field collection item that the newer version appends as new', function () {
+    $asset = AssetVideoFactory::createOne();
+    $page = TestMediaPageFactory::new()
+        ->withSection('de', ['title' => 'first'])
+        ->withVideoSection($asset, 'de')
+        ->create();
+    $sections = $page->getSections();
+    $appended = $sections->get(1);
+    $sections->remove(1);
+    $olderVersion = $page->saveVersion();
+    $sections->add($appended);
+    $newerVersion = $page->saveVersion();
+    $thumbnail = sprintf('img[src*="get-video-thumbnail?id=%d&"]', $asset->getId());
+
+    compareVersions($olderVersion, $newerVersion)
+        ->assertStatus(200)
+        ->assertElementCount($thumbnail, 1)
+        ->assertSeeElement('td.modified ' . $thumbnail);
+});
+
+it('shows a field collection item that the newer version removes without the values of another item', function () {
+    $page = TestMediaPageFactory::new()
+        ->withSection('de', ['title' => 'first'])
+        ->withSection('de', ['title' => 'second'])
+        ->create();
+    $olderVersion = $page->saveVersion();
+    $page->getSections()->remove(1);
+    $newerVersion = $page->saveVersion();
+
+    compareVersions($olderVersion, $newerVersion)
+        ->assertStatus(200)
+        ->assertElementCount('td:contains("first")', 2)
+        ->assertElementCount('td.modified', 1)
+        ->assertSeeElement('tr:contains("second") td.modified:empty');
+});
+
+it('shows a field collection item that an item of another type replaces as removed and the other item as new', function () {
+    $page = TestMediaPageFactory::new()
+        ->withSection('de', ['title' => 'first'])
+        ->withSection('de', ['title' => 'second'])
+        ->create();
+    $olderVersion = $page->saveVersion();
+    $feature = new TestFeature();
+    $feature->setName('breaking');
+    $sections = $page->getSections();
+    $sections->setItems([
+        $feature,
+        $sections->get(1),
+    ]);
+    $newerVersion = $page->saveVersion();
+
+    compareVersions($olderVersion, $newerVersion)
+        ->assertStatus(200)
+        ->assertElementCount('td.modified:contains("breaking")', 1)
+        ->assertSeeElement('tr:contains("breaking") td:nth-child(3):empty')
+        ->assertSeeElement('tr:contains("first") td.modified:empty')
+        ->assertElementCount('td:contains("second")', 2);
 });
 
 it('shows a localized text of a field collection item escaped', function () {

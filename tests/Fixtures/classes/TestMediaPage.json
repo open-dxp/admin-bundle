@@ -65,7 +65,8 @@
                                 "visibleGridView": true,
                                 "visibleSearch": true,
                                 "allowedTypes": [
-                                    "TestMediaSection"
+                                    "TestMediaSection",
+                                    "TestFeature"
                                 ],
                                 "lazyLoading": false,
                                 "maxItems": null,
