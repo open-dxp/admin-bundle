@@ -1,0 +1,283 @@
+{
+    "parentClass": null,
+    "implementsInterfaces": null,
+    "title": null,
+    "group": null,
+    "layoutDefinitions": {
+        "name": null,
+        "type": null,
+        "region": null,
+        "title": null,
+        "width": 0,
+        "height": 0,
+        "collapsible": false,
+        "collapsed": false,
+        "bodyStyle": null,
+        "datatype": "layout",
+        "permissions": null,
+        "children": [
+            {
+                "name": "Layout",
+                "type": null,
+                "region": null,
+                "title": null,
+                "width": 0,
+                "height": 0,
+                "collapsible": false,
+                "collapsed": false,
+                "bodyStyle": null,
+                "datatype": "layout",
+                "permissions": null,
+                "children": [
+                    {
+                        "name": "MyLayout",
+                        "type": null,
+                        "region": null,
+                        "title": null,
+                        "width": 0,
+                        "height": 0,
+                        "collapsible": false,
+                        "collapsed": false,
+                        "bodyStyle": null,
+                        "datatype": "layout",
+                        "permissions": null,
+                        "children": [
+                            {
+                                "name": "localizedfields",
+                                "title": null,
+                                "tooltip": null,
+                                "mandatory": false,
+                                "noteditable": false,
+                                "index": false,
+                                "locked": false,
+                                "style": null,
+                                "permissions": null,
+                                "relationType": false,
+                                "invisible": false,
+                                "visibleGridView": true,
+                                "visibleSearch": true,
+                                "children": [
+                                    {
+                                        "name": "title",
+                                        "title": "title",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "defaultValue": null,
+                                        "columnLength": 190,
+                                        "regex": "",
+                                        "regexFlags": [],
+                                        "unique": false,
+                                        "showCharCount": false,
+                                        "width": null,
+                                        "defaultValueGenerator": "",
+                                        "fieldtype": "input",
+                                        "datatype": "data"
+                                    },
+                                    {
+                                        "name": "video",
+                                        "title": "video",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "uploadPath": "",
+                                        "allowedTypes": null,
+                                        "supportedTypes": [
+                                            "asset",
+                                            "youtube",
+                                            "vimeo",
+                                            "dailymotion"
+                                        ],
+                                        "height": null,
+                                        "width": null,
+                                        "fieldtype": "video",
+                                        "datatype": "data"
+                                    },
+                                    {
+                                        "name": "animals",
+                                        "title": "animals",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "options": [
+                                            {
+                                                "key": "Katze",
+                                                "value": "cat"
+                                            },
+                                            {
+                                                "key": "Kuh",
+                                                "value": "cow"
+                                            },
+                                            {
+                                                "key": "Tiger",
+                                                "value": "tiger"
+                                            },
+                                            {
+                                                "key": "Schwein",
+                                                "value": "pig"
+                                            },
+                                            {
+                                                "key": "Esel",
+                                                "value": "donkey"
+                                            },
+                                            {
+                                                "key": "Affe",
+                                                "value": "monkey"
+                                            },
+                                            {
+                                                "key": "Huhn",
+                                                "value": "chicken"
+                                            }
+                                        ],
+                                        "maxItems": null,
+                                        "renderType": null,
+                                        "dynamicOptions": false,
+                                        "defaultValue": null,
+                                        "height": null,
+                                        "width": null,
+                                        "defaultValueGenerator": "",
+                                        "optionsProviderType": null,
+                                        "optionsProviderClass": null,
+                                        "optionsProviderData": null,
+                                        "fieldtype": "multiselect",
+                                        "datatype": "data"
+                                    },
+                                    {
+                                        "name": "visible",
+                                        "title": "visible",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "defaultValue": null,
+                                        "defaultValueGenerator": "",
+                                        "fieldtype": "checkbox",
+                                        "datatype": "data"
+                                    },
+                                    {
+                                        "name": "approved",
+                                        "title": "approved",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "options": [
+                                            {
+                                                "key": "empty",
+                                                "value": 0
+                                            },
+                                            {
+                                                "key": "yes",
+                                                "value": 1
+                                            },
+                                            {
+                                                "key": "no",
+                                                "value": -1
+                                            }
+                                        ],
+                                        "width": null,
+                                        "fieldtype": "booleanSelect",
+                                        "datatype": "data",
+                                        "yesLabel": "accepted",
+                                        "noLabel": "rejected",
+                                        "emptyLabel": "empty"
+                                    },
+                                    {
+                                        "name": "secret",
+                                        "title": "secret",
+                                        "tooltip": null,
+                                        "mandatory": false,
+                                        "noteditable": false,
+                                        "index": false,
+                                        "locked": false,
+                                        "style": null,
+                                        "permissions": null,
+                                        "relationType": false,
+                                        "invisible": false,
+                                        "visibleGridView": true,
+                                        "visibleSearch": true,
+                                        "minimumLength": null,
+                                        "width": null,
+                                        "fieldtype": "password",
+                                        "datatype": "data"
+                                    }
+                                ],
+                                "region": null,
+                                "layout": null,
+                                "maxTabs": null,
+                                "border": false,
+                                "provideSplitView": false,
+                                "tabPosition": "top",
+                                "hideLabelsWhenTabsReached": null,
+                                "permissionView": null,
+                                "permissionEdit": null,
+                                "labelWidth": 100,
+                                "labelAlign": "left",
+                                "width": null,
+                                "height": null,
+                                "fieldtype": "localizedfields",
+                                "datatype": "data"
+                            }
+                        ],
+                        "locked": false,
+                        "fieldtype": "panel",
+                        "layout": null,
+                        "border": false,
+                        "icon": null,
+                        "labelWidth": 100,
+                        "labelAlign": "left"
+                    }
+                ],
+                "locked": false,
+                "fieldtype": "tabpanel",
+                "border": false,
+                "tabPosition": "top"
+            }
+        ],
+        "locked": false,
+        "fieldtype": "panel",
+        "layout": null,
+        "border": false,
+        "icon": null,
+        "labelWidth": 100,
+        "labelAlign": "left"
+    }
+}
