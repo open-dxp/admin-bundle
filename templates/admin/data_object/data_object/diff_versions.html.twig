@@ -305,18 +305,14 @@
                             {# localized loop #}
                             {% for language in validLanguages %}
                                 {% for lfd in fieldKey1.getFieldDefinitions() %}
-                                    {% set localizedValue1 = fieldItem1.Localizedfields.getLocalizedValue(lfd.getName(), language) ?? '' %}
-                                    {% if keyData2.getLocalizedValue(lfd.getName(), language) is not empty %}
-                                        {% set localizedValue2 = keyData2.getLocalizedValue(lfd.getName(), language) %}
-                                    {% else %}
-                                        {% set localizedValue2 = '' %}
-                                    {% endif %}
+                                    {% set localizedValue1 = fieldItem1.Localizedfields.getLocalizedValue(lfd.getName(), language) %}
+                                    {% set localizedValue2 = keyData2.getLocalizedValue(lfd.getName(), language) %}
                                     {% set fieldIsEqual = lfd is instanceof('\\OpenDxp\\Model\\DataObject\\ClassDefinition\\Data\\EqualComparisonInterface') and not lfd.isEqual(localizedValue1, localizedValue2) ? 'modified' : '' %}
                                     <tr {% if loop.index is odd %}class="odd"{% endif %}>
                                         <td>{{ fieldItem1.type }} - {{ lfd.getTitle()|trans([],'admin') }} ({{ language }})</td>
                                         <td>{{ fieldItem1.fieldName }} - {{ lfd.getName() }}/{{ language }}</td>
-                                        <td>{{ localizedValue1 }}</td>
-                                        <td class="{{ fieldIsEqual }}">{{ localizedValue2 }}</td>
+                                        <td>{{ lfd.getVersionPreview(localizedValue1)|raw }}</td>
+                                        <td class="{{ fieldIsEqual }}">{{ lfd.getVersionPreview(localizedValue2)|raw }}</td>
                                     </tr>
                                 {% endfor %}
                             {% endfor %}
@@ -341,6 +337,7 @@
                     {% if fkey2 not in skipFieldItems2|keys %}
                         {% set fieldKeys2 = fieldDefinitions2[fieldItem2.getType()].getFieldDefinitions() %}
 
+                        {% set ffkey1 = null %}
                         {% if fieldItems1[fkey2] is defined and fieldItem2.getType() == fieldItems1[fkey2].getType() %}
                             {% set ffkey1 = fieldItems1[fkey2]  %}
                             {% set fieldKeys1 = fieldDefinitions1[ffkey1.getType()].getFieldDefinitions() %}
@@ -351,7 +348,7 @@
                             {% set keyData2 = fieldItem2.get(fieldKey2.name) %}
                             {% set v2 = fieldKey2.getVersionPreview(keyData2) %}
 
-                            {% if ffkey1 is defined and fieldKeys1[fkey] is defined %}
+                            {% if ffkey1 is not null and fieldKeys1[fkey] is defined %}
                                 {% set keyData1 = ffkey1.get(fieldKeys1[fkey].name) %}
                                 {% set v1 = fieldKey2.getVersionPreview(keyData1) %}
                             {% endif %}
@@ -360,18 +357,14 @@
                                 {# localized loop #}
                                 {% for language in validLanguages %}
                                     {% for lfd in fieldKey2.getFieldDefinitions() %}
-                                        {% set localizedValue1 = fieldItem2.Localizedfields.getLocalizedValue(lfd.getName(), language) ?? '' %}
-                                        {% if keyData2.getLocalizedValue(lfd.getName(), language) is not empty %}
-                                            {% set localizedValue2 = keyData2.getLocalizedValue(lfd.getName(), language) %}
-                                        {% else %}
-                                            {% set localizedValue2 = '' %}
-                                        {% endif %}
+                                        {% set localizedValue1 = keyData1 is not null ? keyData1.getLocalizedValue(lfd.getName(), language) : null %}
+                                        {% set localizedValue2 = keyData2.getLocalizedValue(lfd.getName(), language) %}
                                         {% set fieldIsEqual = lfd is instanceof('\\OpenDxp\\Model\\DataObject\\ClassDefinition\\Data\\EqualComparisonInterface') and not lfd.isEqual(localizedValue1, localizedValue2) ? 'modified' : '' %}
                                         <tr {% if loop.index is odd %}class="odd"{% endif %}>
                                             <td>{{ fieldItem2.type }} - {{ lfd.getTitle()|trans([],'admin') }} ({{ language }})</td>
                                             <td>{{ fieldItem2.fieldName }} - {{ lfd.getName() }}/{{ language }}</td>
-                                            <td>{{ localizedValue1 }}</td>
-                                            <td class="{{ fieldIsEqual }}">{{ localizedValue2 }}</td>
+                                            <td>{{ lfd.getVersionPreview(localizedValue1)|raw }}</td>
+                                            <td class="{{ fieldIsEqual }}">{{ lfd.getVersionPreview(localizedValue2)|raw }}</td>
                                         </tr>
                                     {% endfor %}
                                 {% endfor %}

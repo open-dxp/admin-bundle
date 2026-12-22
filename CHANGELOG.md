@@ -2,6 +2,9 @@
 
 ## 1.5.11
 - [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
+- [BUGFIX] The version comparison of a data object shows each localized field of a field collection by its type, a video as a thumbnail. A video failed with an error before, as did a multiselect or a table that is empty in one language
+- [BUGFIX] The version comparison of a data object no longer marks an empty localized field of a field collection as modified when it did not change. An empty video or an unchecked checkbox was marked in every comparison before
+- [BUGFIX] The version comparison of a data object shows the localized fields of a field collection item as new when the field collection of the older version was empty. It showed the newer values on both sides before
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
