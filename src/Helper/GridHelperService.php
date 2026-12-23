@@ -647,10 +647,12 @@ class GridHelperService
         ) {
             $alias = $this->getGridColumnAlias($orderKey);
             $gridColumnJoins[$alias] = $orderKey;
-            $list->setOrderKey($alias, false);
-        } else {
-            $list->setOrderKey($orderKey, !$doNotQuote);
+            $orderKey = $alias;
+        } elseif (!$doNotQuote) {
+            $orderKey = $list->quoteIdentifier($orderKey);
         }
+        // Equal values have no fixed order in SQL, so pages need a unique last key.
+        $list->setOrderKey([$orderKey, $list->quoteIdentifier('id')], false);
         $list->setOrder($order);
 
         //parameters specified in the objects grid
@@ -861,7 +863,11 @@ class GridHelperService
         $list->setLimit($limit);
         $list->setOffset($start);
         $list->setOrder($order);
-        $list->setOrderKey($orderKey, $orderKeyQuote);
+        // Equal values have no fixed order in SQL, so pages need a unique last key.
+        $list->setOrderKey([
+            $orderKeyQuote ? $list->quoteIdentifier($orderKey) : $orderKey,
+            $list->quoteIdentifier('id'),
+        ], false);
 
         return $list;
     }
