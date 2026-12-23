@@ -4,6 +4,10 @@
 - [BUGFIX] Hardening: the table editable escapes cell values in the editmode and shows HTML as text, as the frontend does
 - [BUGFIX] The version comparison of a data object shows the localized fields of field collections and object bricks and the values of classification stores by their type in both columns, a video as a thumbnail and a password as a mask. It marks changed localized fields of object bricks and no longer marks unchanged empty localized fields of field collections
 - [BUGFIX] The version comparison of a data object shows field collection items that were added or removed with an empty column on the other side
+- [NEW FEATURE] The parameters of a sent email can be copied into the test email of an email document. Elements and lists are restored, an element only when the admin may view it
+- [ENHANCEMENT] A parameter row of the test email can be deleted
+- [BUGFIX] Resending an email restores lists nested in lists. A parameter whose element class no longer exists stays empty instead of failing the resend
+- [BUGFIX] The parameters of a sent email and of a test email show their values as text instead of rendering HTML
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
