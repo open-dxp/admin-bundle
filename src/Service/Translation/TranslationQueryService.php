@@ -60,9 +60,9 @@ final class TranslationQueryService
                 $joins[] = [
                     'language' => $orderKey,
                 ];
-                $list->setOrderKey($orderKey);
+                $list->setOrderKey([$list->quoteIdentifier($orderKey), $tableName . '.key'], false);
             } elseif ($list->isValidOrderKey($sortingSettings['orderKey'])) {
-                $list->setOrderKey($tableName . '.' . $sortingSettings['orderKey'], false);
+                $list->setOrderKey([$tableName . '.' . $sortingSettings['orderKey'], $tableName . '.key'], false);
             }
         }
         if ($sortingSettings['order']) {

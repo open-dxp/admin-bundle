@@ -13,6 +13,7 @@
 - [BUGFIX] Moved dashboard portlets keep their place after a reload
 - [BUGFIX] Portlets of dashboards created in the perspective editor can be moved, configured and removed
 - [ENHANCEMENT] The test email dialog ignores the To, Cc and Bcc addresses of the selected email document. Unticking the new checkbox sends the test email to them as well
+- [BUGFIX] Object, asset and translation grids and their exports no longer repeat or skip rows when the sorted column has equal values
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
