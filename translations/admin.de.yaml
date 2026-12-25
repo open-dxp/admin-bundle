@@ -317,6 +317,7 @@ element_unsaved_changes_message: 'Alle nicht gespeicherten Änderungen werden ve
 ellipses: 'Ellipsen'
 email: 'E-Mail'
 email_address: 'E-Mail-Adresse'
+email_address_invalid: 'Die E-Mail-Adresse ist ungültig.'
 email_bcc: 'in Blindkopie'
 email_blocklist: 'E-Mail-Blockliste'
 email_cc: 'in Kopie'

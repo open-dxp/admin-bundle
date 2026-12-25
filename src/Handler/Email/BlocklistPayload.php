@@ -38,11 +38,8 @@ final readonly class BlocklistPayload implements ExtJsPayloadInterface
             $data = json_decode($request->request->getString('data'), true) ?? [];
 
             if (is_array($data)) {
-                foreach ($data as $key => &$value) {
+                foreach ($data as &$value) {
                     if (is_string($value)) {
-                        if ($key === 'address') {
-                            $value = filter_var($value, FILTER_SANITIZE_EMAIL) ?: '';
-                        }
                         $value = trim($value);
                     }
                 }

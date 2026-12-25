@@ -70,6 +70,11 @@ opendxp.settings.email.blocklist = Class.create({
             itemsPerPage
         );
 
+        this.store.getProxy().getReader().setMessageProperty('message');
+        this.store.getProxy().on('exception', function (proxy, response, operation) {
+            opendxp.helpers.showNotification(t('error'), t(operation.getError()), 'error');
+            this.store.rejectChanges();
+        }.bind(this));
 
         this.filterField = new Ext.form.TextField({
             xtype:"textfield",
@@ -126,11 +131,10 @@ opendxp.settings.email.blocklist = Class.create({
                         icon:"/bundles/opendxpadmin/img/flat-color-icons/delete.svg",
                         handler:function (grid, rowIndex) {
                             let data = grid.getStore().getAt(rowIndex);
-                            const sanitizedEmail = opendxp.helpers.sanitizeEmail(data.data.address);
 
                             opendxp.helpers.deleteConfirm(
                                 t('email_blocklist'),
-                                sanitizedEmail,
+                                Ext.util.Format.htmlEncode(data.data.address),
                                 function () {
                                     grid.getStore().removeAt(rowIndex);
                                 }.bind(this)
@@ -194,10 +198,8 @@ opendxp.settings.email.blocklist = Class.create({
     onAdd:function (btn, ev) {
         Ext.MessageBox.prompt("", t("email_address"), function (button, value) {
             if(button == "ok") {
-                const sanitizedEmail = opendxp.helpers.sanitizeEmail(value);
-
                 var u = {
-                    "address": sanitizedEmail
+                    "address": value
                 };
 
                 this.grid.store.insert(0, u);
