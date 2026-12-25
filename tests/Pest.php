@@ -30,6 +30,7 @@ pest()->extend(TestCase::class)->in(
     'Feature/Grid',
     'Feature/GridExport',
     'Feature/Notification',
+    'Feature/Portal',
     'Feature/Security',
     'Feature/Tree',
     'Feature/UrlSlug',

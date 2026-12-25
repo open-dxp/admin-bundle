@@ -46,7 +46,13 @@ final class ReorderWidgetHandler
             $colCount++;
         }
 
-        array_splice($newConfig[$payload->column], $payload->row, 0, [$toMove]);
+        if ($toMove === null) {
+            return;
+        }
+
+        $column = $newConfig[$payload->column];
+        $nextRow = array_search($payload->nextWidgetId, array_column($column, 'id'), true);
+        array_splice($newConfig[$payload->column], $nextRow === false ? count($column) : $nextRow, 0, [$toMove]);
 
         $config['positions'] = $newConfig;
         $this->dashboardService->saveDashboard($user, $payload->dashboardId, $config);
