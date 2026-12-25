@@ -16,7 +16,6 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Tests\TestCase;
 
-use OpenDxp;
 use OpenDxp\Bundle\AdminBundle\Event\AdminEvents;
 use OpenDxp\Bundle\AdminBundle\Event\Login\LostPasswordEvent;
 use OpenDxp\Bundle\AdminBundle\Generator\CustomLoginUrlGenerator;
@@ -30,9 +29,6 @@ use OpenDxp\Bundle\AdminBundle\Security\SecondFactorExemptTokens;
 use OpenDxp\Bundle\AdminBundle\Security\TrustedLoginLinkHostResolver;
 use OpenDxp\Bundle\AdminBundle\Tests\Application\Admin\MockAdminUserContext;
 use OpenDxp\Bundle\AdminBundle\Tests\Application\Host\MockGeneralHostProvider;
-use OpenDxp\Bundle\AdminBundle\Tests\Application\Mailer\MockMailer;
-use OpenDxp\Event\MailEvents;
-use OpenDxp\Event\Model\MailEvent;
 use OpenDxp\Http\Request\Host\GeneralHostResolver;
 use OpenDxp\Mail;
 use OpenDxp\Model\User;
@@ -96,7 +92,7 @@ class LoginLinkTestCase extends TestCase
 
     protected function invitationFrom(string $host, User $user): Mail
     {
-        $mailer = $this->catchMails();
+        $mailer = captureMails();
 
         $router = Container::get(RouterInterface::class);
         $handler = new SendInvitationLinkHandler(
@@ -131,7 +127,7 @@ class LoginLinkTestCase extends TestCase
 
     protected function lostPasswordMailFrom(string $host, User $user): Mail
     {
-        $mailer = $this->catchMails();
+        $mailer = captureMails();
 
         $this->sendLostPassword($host, $user, new EventDispatcher());
 
@@ -159,19 +155,6 @@ class LoginLinkTestCase extends TestCase
             clientIp: '127.0.0.1',
             isPost: true,
         ));
-    }
-
-    private function catchMails(): MockMailer
-    {
-        $mailer = new MockMailer();
-        OpenDxp::getEventDispatcher()->addListener(
-            MailEvents::PRE_SEND,
-            static function (MailEvent $event) use ($mailer): void {
-                $event->setArgument('mailer', $mailer);
-            },
-        );
-
-        return $mailer;
     }
 
     protected function tokenLoginLinkFrom(string $host, User $user): string

@@ -1671,6 +1671,13 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
     });
     documentComponent.hide();
 
+    const ignoreDocumentRecipientsCheckbox = new Ext.form.Checkbox({
+        name: 'ignoreDocumentRecipients',
+        boxLabel: t('ignore_document_recipients'),
+        hideEmptyLabel: false,
+        checked: true,
+        hidden: true
+    });
 
     var emailTypeDropdown = new Ext.form.ComboBox({
         name: 'emailType',
@@ -1692,9 +1699,11 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
 
                 if(t.value === 'document') {
                     documentComponent.show();
+                    ignoreDocumentRecipientsCheckbox.show();
                     paramGrid.show();
                 } else {
                     documentComponent.hide();
+                    ignoreDocumentRecipientsCheckbox.hide();
                     paramGrid.hide();
                 }
             }
@@ -1836,6 +1845,7 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
                 emailTypeDropdown,
                 emailContentTextField,
                 documentComponent,
+                ignoreDocumentRecipientsCheckbox,
                 paramGrid
             ],
             defaults: {
@@ -1853,6 +1863,12 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
 
     var send = function () {
 
+        const usesDocumentRecipients = emailTypeDropdown.getValue() === 'document' && !ignoreDocumentRecipientsCheckbox.getValue();
+        if (!usesDocumentRecipients && !toTextField.getValue().trim()) {
+            toTextField.markInvalid(t('this_field_is_required'));
+
+            return;
+        }
 
         var params = win.getComponent("form").getForm().getFieldValues();
         if(emailTypeDropdown.getValue() === 'document') {
@@ -1903,6 +1919,7 @@ opendxp.helpers.sendTestEmail = function (from, to, subject, emailType, document
         emailTypeDropdown.setValue(emailType);
         if(emailType === 'document') {
             documentComponent.show();
+            ignoreDocumentRecipientsCheckbox.show();
             paramGrid.show();
         }
         if(emailType === 'html' || emailType === 'text') {

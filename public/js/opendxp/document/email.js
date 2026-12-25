@@ -193,7 +193,7 @@ opendxp.document.email = Class.create(opendxp.document.page_snippet, {
             handler: function() {
                 opendxp.helpers.sendTestEmail(
                     this.settings.document.data['from'] ?? opendxp.settings.mailDefaultAddress,
-                    this.settings.document.data['to'],
+                    null,
                     this.settings.document.data['subject'],
                     'document', 
                     this.settings.document.data['path'] + this.settings.document.data['key'], 
