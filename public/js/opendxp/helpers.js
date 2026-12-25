@@ -14,6 +14,9 @@
 /*global localStorage */
 opendxp.registerNS("opendxp.helpers.x");
 
+/**
+ * @deprecated since 1.6 and will be removed in 2.0, use Ext.util.Format.htmlEncode to print an address instead
+ */
 opendxp.helpers.sanitizeEmail = function (email) {
     return email.replace(/[^a-zA-Z0-9_\-@.+]/g,'');
 };

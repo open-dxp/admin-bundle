@@ -317,6 +317,7 @@ element_unsaved_changes_message: 'All unsaved changes will be lost, are you real
 ellipses: 'Ellipses'
 email: 'Email'
 email_address: 'Email Address'
+email_address_invalid: 'The email address is invalid.'
 email_bcc: 'Bcc'
 email_blocklist: 'Email Blocklist'
 email_cc: 'Cc'
