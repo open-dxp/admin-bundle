@@ -29,7 +29,10 @@ final class GetDashboardConfigurationHandler
 
     public function __invoke(GetDashboardConfigurationPayload $payload): GetDashboardConfigurationResult
     {
-        $config = $this->dashboardService->getDashboard($this->userContext->getAdminUser(), $payload->key ?? 'welcome');
+        $config = $this->dashboardService->getVisibleDashboard(
+            $this->userContext->getAdminUser(),
+            $payload->key ?? 'welcome',
+        );
 
         return new GetDashboardConfigurationResult(config: $config);
     }

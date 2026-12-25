@@ -25,7 +25,7 @@ final readonly class ReorderWidgetPayload implements ExtJsPayloadInterface
         public readonly string $dashboardId = '',
         public readonly ?int $widgetId = null,
         public readonly int $column = 0,
-        public readonly int $row = 0,
+        public readonly int $nextWidgetId = 0,
     ) {
     }
 
@@ -35,7 +35,7 @@ final readonly class ReorderWidgetPayload implements ExtJsPayloadInterface
             dashboardId: (string) $request->request->get('key'),
             widgetId: $request->request->has('id') ? (int) $request->request->get('id') : null,
             column: (int) $request->request->getString('column'),
-            row: $request->request->getInt('row'),
+            nextWidgetId: (int) $request->request->getString('nextId'),
         );
     }
 }

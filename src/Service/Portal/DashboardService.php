@@ -31,29 +31,44 @@ final class DashboardService
         return $this->mergeWithPredefined($this->repository->load($user));
     }
 
+    /**
+     * Returns the dashboard including disabled portlets.
+     */
     public function getDashboard(User $user, string $key = 'welcome'): array
     {
-        $dashboards = $this->getAllDashboards($user);
-        $dashboard = $dashboards[$key] ?? null;
-
-        if ($dashboard) {
-            $disabledPortlets = array_keys($this->getDisabledPortlets($user));
-            $positions = $dashboard['positions'];
-            if (is_array($positions)) {
-                foreach ($positions as $columnKey => $column) {
-                    if ($column) {
-                        foreach ($column as $portletKey => $portletCfg) {
-                            $type = $portletCfg['type'];
-                            if (in_array($type, $disabledPortlets)) {
-                                unset($dashboard['positions'][$columnKey][$portletKey]);
-                            }
-                        }
-                    }
-                }
-            }
+        $dashboard = $this->getAllDashboards($user)[$key] ?? null;
+        if (!$dashboard) {
+            return ['positions' => [[], []]];
         }
 
-        return $dashboard ?: ['positions' => [[], []]];
+        // Stored columns can contain gaps and empty entries.
+        $positions = array_map(
+            static fn (?array $column): array => array_values(array_filter($column ?? [])),
+            $dashboard['positions'] ?? [[], []],
+        );
+
+        $dashboard['positions'] = $this->addMissingIds($positions);
+
+        return $dashboard;
+    }
+
+    /**
+     * Returns the dashboard without disabled portlets.
+     */
+    public function getVisibleDashboard(User $user, string $key = 'welcome'): array
+    {
+        $dashboard = $this->getDashboard($user, $key);
+        $disabledPortlets = $this->getDisabledPortlets($user);
+
+        $dashboard['positions'] = array_map(
+            static fn (array $column): array => array_values(array_filter(
+                $column,
+                static fn (array $portlet): bool => !array_key_exists($portlet['type'], $disabledPortlets),
+            )),
+            $dashboard['positions'],
+        );
+
+        return $dashboard;
     }
 
     public function saveDashboard(User $user, string $key, ?array $configuration = null): void
@@ -78,6 +93,22 @@ final class DashboardService
         $dashboardCfg = $perspectiveCfg['dashboards'] ?? [];
 
         return $dashboardCfg['disabledPortlets'] ?? [];
+    }
+
+    /**
+     * Gives every portlet without an id the next free one. Predefined dashboards can contain such portlets.
+     */
+    private function addMissingIds(array $positions): array
+    {
+        $lastId = max([0, ...array_column(array_merge(...$positions), 'id')]);
+
+        foreach ($positions as &$column) {
+            foreach ($column as &$portlet) {
+                $portlet['id'] ??= ++$lastId;
+            }
+        }
+
+        return $positions;
     }
 
     private function mergeWithPredefined(array $dashboards): array

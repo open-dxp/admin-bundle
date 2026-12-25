@@ -196,6 +196,8 @@ opendxp.layout.portal = Class.create({
 
 
             this.panel.on('drop', function(e) {
+                var nextPortlet = e.panel.nextSibling();
+
                 Ext.Ajax.request({
                     url: Routing.generate('opendxp_admin_portal_reorderwidget'),
                     method: 'PUT',
@@ -203,7 +205,7 @@ opendxp.layout.portal = Class.create({
                         key: this.key,
                         id: e.panel.portletId,
                         column: e.columnIndex,
-                        row: e.position
+                        nextId: nextPortlet ? nextPortlet.portletId : null
                     }
                 });
 

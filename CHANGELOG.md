@@ -8,6 +8,10 @@
 - [ENHANCEMENT] A parameter row of the test email can be deleted
 - [BUGFIX] Resending an email restores lists nested in lists. A parameter whose element class no longer exists stays empty instead of failing the resend
 - [BUGFIX] The parameters of a sent email and of a test email show their values as text instead of rendering HTML
+- [BUGFIX] Dashboard columns with disabled portlets show their other portlets
+- [BUGFIX] Changing a dashboard keeps its disabled portlets
+- [BUGFIX] Moved dashboard portlets keep their place after a reload
+- [BUGFIX] Portlets of dashboards created in the perspective editor can be moved, configured and removed
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
