@@ -46,6 +46,11 @@ final class SendTestEmailHandler
                 throw new BadRequestHttpException('Email document not found!');
             }
 
+            if ($payload->ignoreDocumentRecipients) {
+                $doc = clone $doc;
+                $doc->setTo('')->setCc('')->setBcc('');
+            }
+
             $mail->setDocument($doc);
 
             foreach ($payload->mailParameters ?? [] as $mailParameter) {

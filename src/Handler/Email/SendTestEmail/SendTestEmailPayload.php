@@ -32,6 +32,7 @@ final readonly class SendTestEmailPayload implements ExtJsPayloadInterface
         public readonly ?string $from,
         public readonly string $to,
         public readonly string $subject,
+        public readonly bool $ignoreDocumentRecipients = false,
     ) {
         $this->mailParameters = $mailParameters;
     }
@@ -52,6 +53,7 @@ final readonly class SendTestEmailPayload implements ExtJsPayloadInterface
             from: $request->request->get('from'),
             to: (string) $request->request->get('to'),
             subject: (string) $request->request->get('subject'),
+            ignoreDocumentRecipients: $request->request->getBoolean('ignoreDocumentRecipients'),
         );
     }
 }
