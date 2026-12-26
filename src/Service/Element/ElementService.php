@@ -69,6 +69,8 @@ class ElementService implements ElementServiceInterface
      */
     public function getElementTreeNodeConfig(ElementInterface $element): array
     {
+        $isLocked = $element->isLocked();
+
         $tmpNode = [
             'id' => $element->getId(),
             'key' => $element->getKey(),
@@ -76,7 +78,7 @@ class ElementService implements ElementServiceInterface
             'type' => $element->getType(),
             'path' => $element->getRealFullPath(),
             'basePath' => $element->getRealPath(),
-            'locked' => $element->isLocked(),
+            'locked' => $isLocked,
             'lockOwner' => (bool)$element->getLocked(),
             'elementType' => Service::getElementType($element),
         ];
@@ -102,7 +104,7 @@ class ElementService implements ElementServiceInterface
 
         $this->addAdminStyle($element, ElementAdminStyleEvent::CONTEXT_TREE, $tmpNode);
 
-        if ($element->isLocked()) {
+        if ($isLocked) {
             $tmpNode['cls'] .= 'opendxp_treenode_locked ';
         }
         if ($element->getLocked()) {
