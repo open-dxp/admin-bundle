@@ -89,10 +89,10 @@ class UsageStatisticsListener implements EventSubscriberInterface
 
         foreach ($requestParams as $key => $value) {
             if (StringHelper::isValidJson($value)) {
-                $value = json_decode($value);
+                $value = json_decode($value, true);
                 if (is_array($value)) {
                     array_walk_recursive($value, static function (&$item, $key): void {
-                        if (str_contains((string)$key, 'pass')) {
+                        if (str_contains(strtolower((string)$key), 'pass')) {
                             $item = '*************';
                         }
                     });
