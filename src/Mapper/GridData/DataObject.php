@@ -53,7 +53,11 @@ class DataObject extends Element
             $data['idPath'] = Service::getIdPath($object);
             $data['inheritedFields'] = [];
             $data['permissions'] = $object->getUserPermissions($user);
-            $data['locked'] = $object->isLocked();
+
+            // Only relation fields pass editmode. They do not show the lock, and reading it queries the database.
+            if (($params['purpose'] ?? null) !== 'editmode') {
+                $data['locked'] = $object->isLocked();
+            }
 
             if (is_null($fields)) {
                 $fields = array_keys($object->getclass()->getFieldDefinitions());
