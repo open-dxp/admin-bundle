@@ -62,6 +62,13 @@ Symfony autoconfiguration registers the subscriber automatically when `EventSubs
 | `OBJECT_LIST_AFTER_LIST_LOAD`  | —           | After object listing is loaded                    |
 | `OBJECT_GET_IS_LOCKED`         | —           | Before the edit lock is handled for a data object |
 
+### Note Events
+
+| Constant                     | Event Class | Description                   |
+|------------------------------|-------------|-------------------------------|
+| `NOTE_LIST_BEFORE_LIST_LOAD` | —           | Before note listing is loaded |
+| `NOTE_LIST_AFTER_LIST_LOAD`  | —           | After note listing is loaded  |
+
 ### Element Style Events
 
 | Constant                               | Event Class              | Description                                            |

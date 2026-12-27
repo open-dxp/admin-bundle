@@ -16,12 +16,19 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Handler\Element\GetNoteList;
 
+use OpenDxp\Bundle\AdminBundle\Event\AdminEvents;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\NoteListPayload;
 use OpenDxp\Db;
 use OpenDxp\Model\Element;
+use Symfony\Component\EventDispatcher\GenericEvent;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class GetNoteListHandler
 {
+    public function __construct(private readonly EventDispatcherInterface $eventDispatcher)
+    {
+    }
+
     public function __invoke(NoteListPayload $payload): GetNoteListResult
     {
         $list = new Element\Note\Listing();
@@ -104,6 +111,14 @@ final class GetNoteListHandler
             $list->setCondition(implode(' AND ', $conditions));
         }
 
+        $beforeListLoadEvent = new GenericEvent(null, [
+            'list' => $list,
+            'context' => $payload->requestParams,
+        ]);
+        $this->eventDispatcher->dispatch($beforeListLoadEvent, AdminEvents::NOTE_LIST_BEFORE_LIST_LOAD);
+        /** @var Element\Note\Listing $list */
+        $list = $beforeListLoadEvent->getArgument('list');
+
         $list->load();
 
         $notes = [];
@@ -111,6 +126,16 @@ final class GetNoteListHandler
             $notes[] = Element\Service::getNoteData($note);
         }
 
-        return new GetNoteListResult(data: $notes, total: $list->getTotalCount());
+        $afterListLoadEvent = new GenericEvent(null, [
+            'list' => [
+                'data' => $notes,
+                'total' => $list->getTotalCount(),
+            ],
+            'context' => $payload->requestParams,
+        ]);
+        $this->eventDispatcher->dispatch($afterListLoadEvent, AdminEvents::NOTE_LIST_AFTER_LIST_LOAD);
+        $result = $afterListLoadEvent->getArgument('list');
+
+        return new GetNoteListResult(data: $result['data'], total: $result['total']);
     }
 }
