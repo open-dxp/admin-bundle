@@ -19,6 +19,7 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\Document\Translation\AddDocumentTra
 use Exception;
 use OpenDxp\Bundle\AdminBundle\Factory\ElementServiceFactory;
 use OpenDxp\Model\Document;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class AddDocumentTranslationHandler
 {
@@ -33,6 +34,10 @@ final class AddDocumentTranslationHandler
 
         if (!$sourceDocument || !$targetDocument) {
             return;
+        }
+
+        if (!$sourceDocument->isAllowed('view') || !$targetDocument->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         if (empty($sourceDocument->getProperty('language'))) {
