@@ -18,6 +18,7 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\Document\Translation\RemoveDocument
 
 use OpenDxp\Bundle\AdminBundle\Factory\ElementServiceFactory;
 use OpenDxp\Model\Document;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class RemoveDocumentTranslationHandler
 {
@@ -32,6 +33,10 @@ final class RemoveDocumentTranslationHandler
 
         if (!$sourceDocument || !$targetDocument) {
             return;
+        }
+
+        if (!$sourceDocument->isAllowed('view') || !$targetDocument->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         $this->serviceFactory->createDocumentService()->removeTranslationLink($sourceDocument, $targetDocument);

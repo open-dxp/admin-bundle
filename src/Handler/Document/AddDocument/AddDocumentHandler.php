@@ -25,6 +25,7 @@ use OpenDxp\Model\Document;
 use OpenDxp\Model\Element\Service;
 use OpenDxp\Resolver\ResolverInterface;
 use OpenDxp\Tool;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class AddDocumentHandler
 {
@@ -43,6 +44,14 @@ final class AddDocumentHandler
 
         if (!$parentDocument || !$parentDocument->isAllowed('create')) {
             throw new AdminOperationFailedException('Prevented adding a document because of missing permissions');
+        }
+
+        $translationsBaseDocument = $payload->translationsBaseDocumentId !== null
+            ? Document::getById((int) $payload->translationsBaseDocumentId)
+            : null;
+
+        if ($translationsBaseDocument && !$translationsBaseDocument->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         $intendedPath = $parentDocument->getRealFullPath() . '/' . $payload->key;
@@ -69,7 +78,6 @@ final class AddDocumentHandler
             $createValues['controller'] = $docType->getController();
             $createValues['staticGeneratorEnabled'] = $docType->getStaticGeneratorEnabled();
         } elseif ($payload->translationsBaseDocumentId !== null) {
-            $translationsBaseDocument = Document::getById((int) $payload->translationsBaseDocumentId);
             if ($translationsBaseDocument instanceof Document\PageSnippet) {
                 $createValues['template'] = $translationsBaseDocument->getTemplate();
                 $createValues['controller'] = $translationsBaseDocument->getController();
@@ -93,18 +101,15 @@ final class AddDocumentHandler
         };
 
         // link translation if translationsBaseDocument given
-        if ($payload->translationsBaseDocumentId !== null) {
-            $translationsBaseDocument = Document::getById((int) $payload->translationsBaseDocumentId);
-            if ($translationsBaseDocument) {
-                $properties = $translationsBaseDocument->getProperties();
-                $properties = [...$properties, ...$document->getProperties()];
-                $document->setProperties($properties);
-                $document->setProperty('language', 'text', $payload->language, false, true);
-                $document->save();
+        if ($translationsBaseDocument) {
+            $properties = $translationsBaseDocument->getProperties();
+            $properties = [...$properties, ...$document->getProperties()];
+            $document->setProperties($properties);
+            $document->setProperty('language', 'text', $payload->language, false, true);
+            $document->save();
 
-                $service = $this->serviceFactory->createDocumentService();
-                $service->addTranslation($translationsBaseDocument, $document);
-            }
+            $service = $this->serviceFactory->createDocumentService();
+            $service->addTranslation($translationsBaseDocument, $document);
         }
 
         return new AddDocumentResult($document->getId(), $document->getType());

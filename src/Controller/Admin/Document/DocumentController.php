@@ -231,6 +231,7 @@ class DocumentController extends ElementControllerBase
     }
 
     #[IsGranted(CorePermission::Documents->value)]
+    #[IsGranted(CorePermission::Sites->value)]
     #[Route('/get-site-custom-settings', name: 'opendxp_admin_document_document_get_site_custom_settings', methods: ['POST'])]
     public function getSiteCustomSettingsAction(
         GetSiteCustomSettingsPayload $payload,
@@ -240,6 +241,7 @@ class DocumentController extends ElementControllerBase
     }
 
     #[IsGranted(CorePermission::Documents->value)]
+    #[IsGranted(CorePermission::Sites->value)]
     #[Route('/update-site', name: 'opendxp_admin_document_document_updatesite', methods: ['PUT'])]
     public function updateSiteAction(
         UpdateSitePayload $payload,
@@ -249,6 +251,7 @@ class DocumentController extends ElementControllerBase
     }
 
     #[IsGranted(CorePermission::Documents->value)]
+    #[IsGranted(CorePermission::Sites->value)]
     #[Route('/remove-site', name: 'opendxp_admin_document_document_removesite', methods: ['DELETE'])]
     public function removeSiteAction(
         RemoveSitePayload $payload,
