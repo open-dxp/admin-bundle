@@ -18,7 +18,6 @@ namespace OpenDxp\Bundle\AdminBundle\EventListener;
 
 use OpenDxp\Bundle\CoreBundle\EventListener\Traits\OpenDxpContextAwareTrait;
 use OpenDxp\Config;
-use OpenDxp\Helper\StringHelper;
 use OpenDxp\Http\Request\Resolver\OpenDxpContextResolver;
 use OpenDxp\Security\User\TokenStorageUserResolver;
 use Psr\Log\LoggerAwareTrait;
@@ -82,28 +81,20 @@ class UsageStatisticsListener implements EventSubscriberInterface
     protected function getParams(Request $request): array
     {
         $params = [];
-        $disallowedKeys = ['_dc', 'module', 'controller', 'action', 'password'];
+        $disallowedKeys = ['_dc', 'module', 'controller', 'action'];
 
-        // TODO is this enough?
-        $requestParams = [...$request->query->all(), ...$request->request->all()];
-
-        foreach ($requestParams as $key => $value) {
-            if (StringHelper::isValidJson($value)) {
-                $value = json_decode($value, true);
-                if (is_array($value)) {
-                    array_walk_recursive($value, static function (&$item, $key): void {
-                        if (str_contains(strtolower((string)$key), 'pass')) {
-                            $item = '*************';
-                        }
-                    });
-                }
-
-                $value = json_encode($value);
+        foreach ([...$request->query->all(), ...$request->request->all()] as $key => $value) {
+            if (!is_string($value) || in_array($key, $disallowedKeys, true)) {
+                continue;
             }
 
-            if (!in_array($key, $disallowedKeys) && is_string($value)) {
-                $params[$key] = (strlen($value) > 40) ? substr($value, 0, 40) . '...' : $value;
-            }
+            $params[$key] = match (true) {
+                str_contains(strtolower((string) $key), 'pass') => '***',
+                // A password in a form has no reliable name, so the log holds no form data.
+                is_array(json_decode($value, true)) => '{...}',
+                strlen($value) > 40 => substr($value, 0, 40) . '...',
+                default => $value,
+            };
         }
 
         return $params;
