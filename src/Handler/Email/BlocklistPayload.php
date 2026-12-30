@@ -40,7 +40,7 @@ final readonly class BlocklistPayload implements ExtJsPayloadInterface
             if (is_array($data)) {
                 foreach ($data as &$value) {
                     if (is_string($value)) {
-                        $value = trim($value);
+                        $value = preg_replace('/^\s+|\s+$/u', '', $value) ?? '';
                     }
                 }
                 unset($value);

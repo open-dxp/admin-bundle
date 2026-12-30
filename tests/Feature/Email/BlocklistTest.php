@@ -24,7 +24,10 @@ use Zenstruck\Browser\KernelBrowser;
 function sendBlocklistAddress(string $action, string $address): KernelBrowser
 {
     return Browser::actingAs(UserFactory::new()->admin()->create())
-        ->post('/admin/email/blocklist?xaction=' . $action, ['ajax' => true, 'body' => ['data' => json_encode(['address' => $address])]]);
+        ->post('/admin/email/blocklist?xaction=' . $action, [
+            'ajax' => true,
+            'body' => ['data' => json_encode(['address' => $address])],
+        ]);
 }
 
 it('blocks the address that was entered', function (string $entered, string $blocked) {
@@ -36,15 +39,19 @@ it('blocks the address that was entered', function (string $entered, string $blo
     'a slash' => ['sales/emea@example.org', 'sales/emea@example.org'],
     'a domain with an umlaut' => ['info@müller.example', 'info@xn--mller-kva.example'],
     'spaces around it' => [' jane@example.org ', 'jane@example.org'],
+    'a no-break space in front' => ["\u{a0}jane@example.org", 'jane@example.org'],
 ]);
 
-it('rejects an invalid address', function () {
-    sendBlocklistAddress('create', 'jane doe@example.org')
+it('rejects an invalid address', function (string $entered, string $similar) {
+    sendBlocklistAddress('create', $entered)
         ->assertJsonMatches('success', false)
         ->assertJsonMatches('message', 'email_address_invalid');
 
-    expect(Blocklist::getByAddress('janedoe@example.org'))->toBeNull();
-});
+    expect(Blocklist::getByAddress($similar))->toBeNull();
+})->with([
+    'a space' => ['jane doe@example.org', 'janedoe@example.org'],
+    'an umlaut before the at sign' => ['jürgen@example.org', 'jurgen@example.org'],
+]);
 
 it('removes an address from the blocklist', function () {
     $entry = new Blocklist();

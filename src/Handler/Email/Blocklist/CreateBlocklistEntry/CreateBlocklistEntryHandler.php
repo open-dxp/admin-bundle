@@ -37,6 +37,11 @@ final class CreateBlocklistEntryHandler
             throw new AdminOperationFailedException('email_address_invalid', previous: $e);
         }
 
+        // MySQL treats ü and u as equal, so jürgen@example.org would block jurgen@example.org as well.
+        if (!mb_check_encoding($data['address'], 'ASCII')) {
+            throw new AdminOperationFailedException('email_address_invalid');
+        }
+
         $address = new Tool\Email\Blocklist();
         $address->setValues($data);
         $address->save();
