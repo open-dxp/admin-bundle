@@ -18,6 +18,7 @@
 - [ENHANCEMENT] Bundles can filter and change the list of notes and events. See [Note Events](docs/10_Extension_Points/01_Events.md#note-events)
 - [BUGFIX] Email blocklist keeps special characters in addresses and rejects invalid ones
 - [DEPRECATION] `opendxp.helpers.sanitizeEmail()` is deprecated and will be removed in 2.0, use `Ext.util.Format.htmlEncode()` to print an address instead
+- [BUGFIX] Usage log contains no passwords and no form data
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
