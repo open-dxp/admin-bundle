@@ -317,6 +317,32 @@ class AdminEvents
     public const string DOCUMENT_LIST_AFTER_LIST_LOAD = 'opendxp.admin.document.list.afterListLoad';
 
     /**
+     * Allows you to modify the note list before it is loaded.
+     *
+     * Arguments:
+     *  - list | the note list
+     *  - context | contains contextual information
+     *
+     * @Event("Symfony\Component\EventDispatcher\GenericEvent")
+     *
+     * @var string
+     */
+    public const string NOTE_LIST_BEFORE_LIST_LOAD = 'opendxp.admin.note.list.beforeListLoad';
+
+    /**
+     * Allows you to modify the result after the note list was loaded.
+     *
+     * Arguments:
+     *  - list | raw result as an array
+     *  - context | contains contextual information
+     *
+     * @Event("Symfony\Component\EventDispatcher\GenericEvent")
+     *
+     * @var string
+     */
+    public const string NOTE_LIST_AFTER_LIST_LOAD = 'opendxp.admin.note.list.afterListLoad';
+
+    /**
      * Fired before the request params are parsed.
      *
      * Subject: The controller instance handling the current request.

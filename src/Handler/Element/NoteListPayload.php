@@ -32,6 +32,7 @@ final readonly class NoteListPayload implements ExtJsPayloadInterface
         public readonly ?string $filterJson = null,
         public readonly ?string $cid = null,
         public readonly ?string $ctype = null,
+        public readonly array $requestParams = [],
     ) {
     }
 
@@ -58,6 +59,7 @@ final readonly class NoteListPayload implements ExtJsPayloadInterface
             filterJson: $filterJson !== null ? (string) $filterJson : null,
             cid: $request->request->has('cid') ? $request->request->getString('cid') : null,
             ctype: $request->request->has('ctype') ? $request->request->getString('ctype') : null,
+            requestParams: $request->request->all(),
         );
     }
 }
