@@ -64,3 +64,32 @@ it('unlinks a translation only when the user may view both documents', function 
     'without view' => [[], 403, 2],
     'with view' => [['view'], 200, 0],
 ]);
+
+it('creates a translation only when the user may view the base document', function (array $rights, int $links) {
+    $source = DocumentPageFactory::new()->withLocale('en')->create();
+    $parent = DocumentPageFactory::new()->withLocale('de')->create();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($source, 'list', ...$rights)
+        ->withDocumentWorkspace($parent, 'list', 'view', 'create')
+        ->create();
+
+    Browser::actingAs($user)->post('/admin/document/add', [
+        'ajax' => true,
+        'body' => [
+            'parentId' => $parent->getId(),
+            'type' => 'page',
+            'key' => 'translation',
+            'translationsBaseDocument' => $source->getId(),
+            'language' => 'de',
+        ],
+    ]);
+
+    expect((new Document\Service())->getTranslations($source))
+        ->toHaveCount($links)
+        ->and(Document::getByPath($parent->getRealFullPath() . '/translation') !== null)
+        ->toBe($links > 0);
+})->with([
+    'without view' => [[], 0],
+    'with view' => [['view'], 2],
+]);
