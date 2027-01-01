@@ -21,6 +21,7 @@
 - [BUGFIX] Usage log contains no passwords and no form data
 - [BUGFIX] Creating, editing and removing a site needs the `sites` permission, as the document tree already requires
 - [BUGFIX] Creating, linking and unlinking a translation needs the `view` right on both documents
+- [BUGFIX] Copying assets, documents and data objects needs the `view` right on the source. Pasting recursively skips elements without it
 
 ## 1.5.10
 - [SECURITY] [FOLLOW-UP] [OPENDXP-SA-2026-080] The email log shows the login link of lost password and invitation mails as `***`
