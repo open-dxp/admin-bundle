@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\DataObject\Copy\CopyInfo;
 
 use OpenDxp\Bundle\AdminBundle\Exception\DataObject\DataObjectNotFoundException;
+use OpenDxp\Bundle\AdminBundle\Service\Element\CopyPermissionChecker;
 use OpenDxp\Bundle\AdminBundle\Session\Gateway\CopySessionGateway;
 use OpenDxp\Model\DataObject;
 use Symfony\Component\Routing\RouterInterface;
@@ -26,6 +27,7 @@ final class CopyInfoHandler
     public function __construct(
         private readonly RouterInterface $router,
         private readonly CopySessionGateway $copySession,
+        private readonly CopyPermissionChecker $copyPermissionChecker,
     ) {
     }
 
@@ -34,6 +36,7 @@ final class CopyInfoHandler
         $transactionId = time();
         $this->copySession->startTransaction((string) $transactionId);
         $pasteJobs = [];
+        $skipped = false;
 
         if ($payload->type === 'recursive' || $payload->type === 'recursive-update-references') {
             $pasteJobs[] = [[
@@ -57,7 +60,9 @@ final class CopyInfoHandler
                 $list->setOrderKey('LENGTH(`path`)', false);
                 $list->setOrder('ASC');
                 $list->setObjectTypes(DataObject::$types);
-                $childIds = $list->loadIdList();
+                $copyable = $this->copyPermissionChecker->getCopyableElements('object', $list->loadIdList());
+                $childIds = $copyable->ids;
+                $skipped = $copyable->skipped;
             }
 
             foreach ($childIds as $id) {
@@ -74,7 +79,7 @@ final class CopyInfoHandler
                 ]];
             }
 
-            if ($payload->type === 'recursive-update-references' && count($childIds) > 0) {
+            if ($payload->type === 'recursive-update-references') {
                 for ($i = 0; $i < (count($childIds) + 1); $i++) {
                     $pasteJobs[] = [[
                         'url' => $this->router->generate('opendxp_admin_dataobject_dataobject_copyrewriteids'),
@@ -99,6 +104,6 @@ final class CopyInfoHandler
             ]];
         }
 
-        return new CopyInfoResult($pasteJobs);
+        return new CopyInfoResult($pasteJobs, $skipped);
     }
 }

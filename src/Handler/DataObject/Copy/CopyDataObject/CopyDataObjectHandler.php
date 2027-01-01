@@ -62,6 +62,10 @@ final class CopyDataObjectHandler
             throw new AdminOperationFailedException("Source object not found: {$payload->sourceId}");
         }
 
+        if (!$source->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
+        }
+
         if ($source instanceof DataObject\Concrete && $latestVersion = $source->getLatestVersion()) {
             $source = $latestVersion->loadData();
             $source->setPublished(false);

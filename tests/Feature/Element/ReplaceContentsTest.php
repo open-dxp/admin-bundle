@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Tests\Feature\Element;
 
+use OpenDxp\Bundle\AdminBundle\Tests\Value\ElementKind;
 use OpenDxp\Test\Elements;
 use OpenDxp\Test\Factory\AssetTextFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
@@ -36,6 +37,7 @@ it('replaces the contents of a published data object only with save and publish'
         ->create();
     $user = UserFactory::new()
         ->withPermissions('objects')
+        ->withObjectWorkspace($source, 'list', 'view')
         ->withObjectWorkspace($target, 'list', 'view', 'create', ...$rights)
         ->create();
 
@@ -64,6 +66,7 @@ it('replaces the contents of an unpublished data object with save', function () 
         ->create();
     $user = UserFactory::new()
         ->withPermissions('objects')
+        ->withObjectWorkspace($source, 'list', 'view')
         ->withObjectWorkspace($target, 'list', 'view', 'create', 'save')
         ->create();
 
@@ -92,6 +95,7 @@ it('replaces the contents of a published document only with save and publish', f
     $target = DocumentPageFactory::createOne(['title' => 'initial']);
     $user = UserFactory::new()
         ->withPermissions('documents')
+        ->withDocumentWorkspace($source, 'list', 'view')
         ->withDocumentWorkspace($target, 'list', 'view', 'create', ...$rights)
         ->create();
 
@@ -117,6 +121,7 @@ it('replaces the contents of an unpublished document with save', function () {
         ->create(['title' => 'initial']);
     $user = UserFactory::new()
         ->withPermissions('documents')
+        ->withDocumentWorkspace($source, 'list', 'view')
         ->withDocumentWorkspace($target, 'list', 'view', 'create', 'save')
         ->create();
 
@@ -136,6 +141,7 @@ it('replaces the contents of an asset only with publish', function (array $right
     $target = AssetTextFactory::createOne(['data' => 'initial']);
     $user = UserFactory::new()
         ->withPermissions('assets')
+        ->withAssetWorkspace($source, 'list', 'view')
         ->withAssetWorkspace($target, 'list', 'view', 'create', ...$rights)
         ->create();
 
@@ -151,4 +157,33 @@ it('replaces the contents of an asset only with publish', function (array $right
 })->with([
     'without publish' => [[], 403, 'initial'],
     'with publish' => [['publish'], 200, 'copied'],
+]);
+
+it('replaces no contents from a source the user may not view', function (ElementKind $kind) {
+    $source = $kind->leaf('source')
+        ->create();
+    $target = $kind->leaf('target')
+        ->create();
+    $user = $kind->withWorkspace(
+        UserFactory::new()
+            ->withPermissions($kind->permission),
+        $target,
+        'list',
+        'view',
+        'create',
+        'save',
+        'publish',
+    )->create();
+
+    Browser::actingAs($user)
+        ->post(sprintf('/admin/%s/copy', $kind->name), ['body' => [
+            'sourceId' => $source->getId(),
+            'targetId' => $target->getId(),
+            'type' => 'replace',
+        ]])
+        ->assertStatus(403);
+})->with([
+    'assets' => fn () => ElementKind::asset(),
+    'documents' => fn () => ElementKind::document(),
+    'objects' => fn () => ElementKind::object(),
 ]);

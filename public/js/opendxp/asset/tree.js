@@ -966,6 +966,10 @@
  
                          try {
                              this.pasteComplete(tree, record);
+
+                             if (res.skipped) {
+                                 opendxp.helpers.showNotification(t('info'), t('paste_skipped_elements'), 'info');
+                             }
                          } catch(e) {
                              console.log(e);
                              opendxp.helpers.showNotification(t("error"), t("error_pasting_item"), "error");

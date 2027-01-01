@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Document\Copy\CopyInfo;
 
 use OpenDxp\Bundle\AdminBundle\Exception\Document\DocumentNotFoundException;
+use OpenDxp\Bundle\AdminBundle\Service\Element\CopyPermissionChecker;
 use OpenDxp\Bundle\AdminBundle\Session\Gateway\CopySessionGateway;
 use OpenDxp\Model\Document;
 use Symfony\Component\Routing\RouterInterface;
@@ -26,6 +27,7 @@ final class CopyInfoHandler
     public function __construct(
         private readonly RouterInterface $router,
         private readonly CopySessionGateway $copySession,
+        private readonly CopyPermissionChecker $copyPermissionChecker,
     ) {
     }
 
@@ -34,6 +36,7 @@ final class CopyInfoHandler
         $transactionId = time();
         $this->copySession->startTransaction((string) $transactionId);
         $pasteJobs = [];
+        $skipped = false;
 
         if ($payload->type === 'recursive' || $payload->type === 'recursive-update-references') {
             $pasteJobs[] = [[
@@ -59,7 +62,9 @@ final class CopyInfoHandler
                 $list->setCondition('`path` LIKE ?', [$list->escapeLike($document->getRealFullPath()) . '/%']);
                 $list->setOrderKey('LENGTH(`path`)', false);
                 $list->setOrder('ASC');
-                $childIds = $list->loadIdList();
+                $copyable = $this->copyPermissionChecker->getCopyableElements('document', $list->loadIdList());
+                $childIds = $copyable->ids;
+                $skipped = $copyable->skipped;
             }
 
             foreach ($childIds as $id) {
@@ -107,6 +112,6 @@ final class CopyInfoHandler
             ]];
         }
 
-        return new CopyInfoResult($transactionId, $pasteJobs);
+        return new CopyInfoResult($transactionId, $pasteJobs, $skipped);
     }
 }

@@ -66,6 +66,10 @@ final class CopyAssetHandler
             throw new AccessDeniedHttpException();
         }
 
+        if (!$source->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
+        }
+
         $assetService = $this->serviceFactory->createAssetService();
 
         if ($type === 'child') {

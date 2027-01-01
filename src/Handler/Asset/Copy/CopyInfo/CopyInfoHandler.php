@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Asset\Copy\CopyInfo;
 
 use OpenDxp\Bundle\AdminBundle\Exception\Asset\AssetNotFoundException;
+use OpenDxp\Bundle\AdminBundle\Service\Element\CopyPermissionChecker;
 use OpenDxp\Bundle\AdminBundle\Session\Gateway\CopySessionGateway;
 use OpenDxp\Model\Asset;
 use Symfony\Component\Routing\RouterInterface;
@@ -26,6 +27,7 @@ final class CopyInfoHandler
     public function __construct(
         private readonly RouterInterface $router,
         private readonly CopySessionGateway $copySession,
+        private readonly CopyPermissionChecker $copyPermissionChecker,
     ) {
     }
 
@@ -34,6 +36,7 @@ final class CopyInfoHandler
         $transactionId = time();
         $this->copySession->startTransaction((string) $transactionId);
         $pasteJobs = [];
+        $skipped = false;
 
         if ($payload->type === 'recursive') {
             $pasteJobs[] = [[
@@ -56,7 +59,10 @@ final class CopyInfoHandler
                 $list->setOrderKey('LENGTH(`path`)', false);
                 $list->setOrder('ASC');
 
-                foreach ($list->loadIdList() as $id) {
+                $copyable = $this->copyPermissionChecker->getCopyableElements('asset', $list->loadIdList());
+                $skipped = $copyable->skipped;
+
+                foreach ($copyable->ids as $id) {
                     $pasteJobs[] = [[
                         'url' => $this->router->generate('opendxp_admin_asset_copy'),
                         'method' => 'POST',
@@ -83,6 +89,6 @@ final class CopyInfoHandler
             ]];
         }
 
-        return new CopyInfoResult($pasteJobs);
+        return new CopyInfoResult($pasteJobs, $skipped);
     }
 }

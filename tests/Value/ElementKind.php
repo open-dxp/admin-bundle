@@ -117,6 +117,21 @@ final readonly class ElementKind
     }
 
     /**
+     * @template T of AbstractUserRoleFactory<UserRole>
+     *
+     * @param T $owner
+     *
+     * @return T
+     */
+    public function withWorkspace(
+        AbstractUserRoleFactory $owner,
+        ElementInterface $element,
+        string ...$permissions,
+    ): AbstractUserRoleFactory {
+        return ($this->workspace)($owner, $element, ...$permissions);
+    }
+
+    /**
      * An open workspace lists and shows its element. A closed one denies every permission.
      *
      * @template T of AbstractUserRoleFactory<UserRole>

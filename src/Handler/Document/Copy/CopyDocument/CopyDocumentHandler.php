@@ -65,6 +65,10 @@ final class CopyDocumentHandler
             throw new AdminOperationFailedException('Source document not found');
         }
 
+        if (!$source->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
+        }
+
         if ($source instanceof Document\PageSnippet && $latestVersion = $source->getLatestVersion()) {
             $source = $latestVersion->loadData();
             $source->setPublished(false);
