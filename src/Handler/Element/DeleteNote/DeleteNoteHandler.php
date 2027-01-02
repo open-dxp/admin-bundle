@@ -19,6 +19,8 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\Element\DeleteNote;
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
 use OpenDxp\Bundle\AdminBundle\Handler\Element\NoteListPayload;
 use OpenDxp\Model\Element\Note;
+use OpenDxp\Model\Element\Service;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class DeleteNoteHandler
 {
@@ -28,6 +30,11 @@ final class DeleteNoteHandler
 
         if (!$note) {
             throw new AdminOperationFailedException('note_not_found');
+        }
+
+        $element = Service::getElementById($note->getCtype(), $note->getCid());
+        if ($element && !$element->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         if ($note->getLocked()) {

@@ -17,7 +17,9 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Tags\AddTagToElement;
 
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
+use OpenDxp\Model\Element\Service;
 use OpenDxp\Model\Element\Tag;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class AddTagToElementHandler
 {
@@ -26,6 +28,10 @@ final class AddTagToElementHandler
         $tag = Tag::getById($payload->tagId);
         if (!$tag) {
             throw new AdminOperationFailedException('Tag with ID ' . $payload->tagId . ' not found.');
+        }
+
+        if (!Service::getElementById($payload->elementType, $payload->elementId)?->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         Tag::addTagToElement($payload->elementType, $payload->elementId, $tag);

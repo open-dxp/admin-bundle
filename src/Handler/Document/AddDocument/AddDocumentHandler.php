@@ -54,6 +54,14 @@ final class AddDocumentHandler
             throw new AccessDeniedHttpException();
         }
 
+        $contentMainDocument = $payload->inheritanceSource !== null
+            ? Document::getById((int) $payload->inheritanceSource)
+            : null;
+
+        if ($contentMainDocument && !$contentMainDocument->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
+        }
+
         $intendedPath = $parentDocument->getRealFullPath() . '/' . $payload->key;
 
         if (Document\Service::pathExists($intendedPath)) {

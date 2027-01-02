@@ -21,3 +21,21 @@ opendxp:
                 unlock:
                     from: [locked]
                     to: [unlocked]
+        test_review:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Document\Snippet
+            initial_markings: [review]
+            places:
+                review:
+                    permissions:
+                        - modify: false
+                approved: ~
+            transitions:
+                approve:
+                    from: [review]
+                    to: [approved]
+            globalActions:
+                restart:
+                    label: Restart
+                    to: [review]

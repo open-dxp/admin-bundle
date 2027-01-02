@@ -105,7 +105,7 @@ final class UpdateDataObjectHandler
                 }
             }
 
-            if (array_key_exists('locked', $values)) {
+            if (array_key_exists('locked', $values) && $adminUser->isAdmin()) {
                 $object->setLocked($values['locked']);
             }
 

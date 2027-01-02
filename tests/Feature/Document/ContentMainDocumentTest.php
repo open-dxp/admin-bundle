@@ -21,7 +21,10 @@ use OpenDxp\Bundle\AdminBundle\Mapper\Document\DocumentPayloadMapper;
 use OpenDxp\Model\Document\Editable\Input;
 use OpenDxp\Model\Document\Page;
 use OpenDxp\Test\Elements;
+use OpenDxp\Test\Factory\DocumentFolderFactory;
 use OpenDxp\Test\Factory\DocumentPageFactory;
+use OpenDxp\Test\Factory\UserFactory;
+use OpenDxp\TestFoundation\Browser;
 use OpenDxp\TestFoundation\Container;
 
 /**
@@ -91,3 +94,73 @@ it('keeps the own editables when the save sends no editables', function () {
         ->and($page->getEditable('headline'))
         ->getValue()->toBe('own');
 });
+
+it('changes the main document only with the rights on both documents', function (
+    array $rights,
+    array $mainRights,
+    int $status,
+) {
+    $main = DocumentPageFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($this->page, 'list', 'view', ...$rights)
+        ->withDocumentWorkspace($main, 'list', ...$mainRights)
+        ->create();
+
+    Browser::actingAs($user)
+        ->put('/admin/page/change-main-document', ['body' => [
+            'id' => $this->page->getId(),
+            'contentMainDocumentPath' => $main->getRealFullPath(),
+        ]])
+        ->assertStatus($status);
+
+    $draft = Elements::refresh($this->page)->getLatestVersion()?->loadData();
+
+    expect($draft?->getContentMainDocumentId())->toBe($status === 200 ? $main->getId() : null);
+})->with([
+    'without settings' => [['save'], ['view'], 403],
+    'without save' => [['settings'], ['view'], 403],
+    'without view on the main document' => [['settings', 'save'], [], 403],
+    'with all rights' => [['settings', 'save'], ['view'], 200],
+]);
+
+it('resets the content to the main document of the draft, even if the user may not view it', function () {
+    $main = DocumentPageFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($this->page, 'list', 'view', 'settings', 'save')
+        ->create();
+    $body = [
+        'id' => $this->page->getId(),
+        'contentMainDocumentPath' => $main->getRealFullPath(),
+    ];
+
+    Browser::actingAs(UserFactory::new()->admin()->create())
+        ->put('/admin/page/change-main-document', ['body' => $body])
+        ->assertStatus(200);
+
+    Browser::actingAs($user)
+        ->put('/admin/page/change-main-document', ['body' => $body])
+        ->assertStatus(200);
+});
+
+it('creates a page with a main document only when the user may view it', function (array $rights, bool $created) {
+    $parent = DocumentFolderFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($parent, 'list', 'view', 'create')
+        ->withDocumentWorkspace($this->main, 'list', ...$rights)
+        ->create();
+
+    Browser::actingAs($user)->post('/admin/document/add', ['body' => [
+        'parentId' => $parent->getId(),
+        'type' => 'page',
+        'key' => 'translation',
+        'inheritanceSource' => $this->main->getId(),
+    ]]);
+
+    expect(Page::getByPath($parent->getRealFullPath() . '/translation') !== null)->toBe($created);
+})->with([
+    'without view' => [[], false],
+    'with view' => [['view'], true],
+]);

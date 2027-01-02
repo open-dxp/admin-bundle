@@ -97,6 +97,7 @@ opendxp.document.settings_abstract = Class.create({
                     items: ["->", {
                         text:t("delete"),
                         iconCls:"opendxp_icon_delete",
+                        hidden: !this.document.isAllowed('save'),
                         autoWidth:true,
                         handler:function () {
                             Ext.MessageBox.confirm(t("are_you_sure"), t("all_content_will_be_lost"),
@@ -129,6 +130,7 @@ opendxp.document.settings_abstract = Class.create({
                     },{
                         text:t("apply"),
                         iconCls:"opendxp_icon_apply",
+                        hidden: !this.document.isAllowed('save'),
                         autoWidth:true,
                         handler:function () {
                             Ext.MessageBox.confirm(t("are_you_sure"), t("all_content_will_be_lost"),

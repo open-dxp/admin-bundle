@@ -94,6 +94,7 @@ class TagsController extends AdminAbstractController
         return $this->apiJson($handler($payload), rootProperty: 'tags');
     }
 
+    #[IsGranted(CorePermission::TagsAssignment->value)]
     #[Route('/add-tag-to-element', name: 'opendxp_admin_tags_addtagtoelement', methods: ['PUT'])]
     public function addTagToElementAction(
         AddTagToElementPayload $payload,
@@ -102,6 +103,7 @@ class TagsController extends AdminAbstractController
         return $this->apiJson($handler($payload));
     }
 
+    #[IsGranted(CorePermission::TagsAssignment->value)]
     #[Route('/remove-tag-from-element', name: 'opendxp_admin_tags_removetagfromelement', methods: ['DELETE'])]
     public function removeTagFromElementAction(
         RemoveTagFromElementPayload $payload,
@@ -110,6 +112,7 @@ class TagsController extends AdminAbstractController
         return $this->apiJson($handler($payload));
     }
 
+    #[IsGranted(CorePermission::TagsAssignment->value)]
     #[Route('/get-batch-assignment-jobs', name: 'opendxp_admin_tags_getbatchassignmentjobs', methods: ['GET'])]
     public function getBatchAssignmentJobsAction(
         GetBatchAssignmentJobsPayload $payload,
@@ -118,6 +121,7 @@ class TagsController extends AdminAbstractController
         return $this->apiJson($handler($payload));
     }
 
+    #[IsGranted(CorePermission::TagsAssignment->value)]
     #[Route('/do-batch-assignment', name: 'opendxp_admin_tags_dobatchassignment', methods: ['PUT'])]
     public function doBatchAssignmentAction(
         DoBatchAssignmentPayload $payload,

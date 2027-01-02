@@ -17,7 +17,9 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Tags\RemoveTagFromElement;
 
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
+use OpenDxp\Model\Element\Service;
 use OpenDxp\Model\Element\Tag;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class RemoveTagFromElementHandler
 {
@@ -26,6 +28,10 @@ final class RemoveTagFromElementHandler
         $tag = Tag::getById($payload->tagId);
         if (!$tag) {
             throw new AdminOperationFailedException('Tag with ID ' . $payload->tagId . ' not found.');
+        }
+
+        if (!Service::getElementById($payload->elementType, $payload->elementId)?->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         Tag::removeTagFromElement($payload->elementType, $payload->elementId, $tag);

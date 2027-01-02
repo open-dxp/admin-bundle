@@ -21,6 +21,7 @@ use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
 use OpenDxp\Model\Asset;
 use OpenDxp\Model\DataObject\Concrete as ConcreteObject;
 use OpenDxp\Model\Document;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class WorkflowElementResolver
 {
@@ -39,6 +40,10 @@ final class WorkflowElementResolver
 
         if ($element === null) {
             throw new Exception('Cannot load element ' . $cid . ' of type \'' . $ctype . '\'');
+        }
+
+        if (!$element->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
         }
 
         $element = $this->getLatestVersion($element);

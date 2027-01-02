@@ -92,6 +92,10 @@ final class UpdateDocumentHandler
                     Logger::debug('prevented renaming document because of missing permissions ');
                 }
 
+                if (!$adminUser->isAdmin()) {
+                    $blockedVars[] = 'locked';
+                }
+
                 foreach ($payload->updateData as $key => $value) {
                     if (!in_array($key, $blockedVars)) {
                         $document->setValue($key, $value);

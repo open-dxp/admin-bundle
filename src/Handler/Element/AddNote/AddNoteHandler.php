@@ -17,11 +17,16 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Element\AddNote;
 
 use OpenDxp\Model\Element;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class AddNoteHandler
 {
     public function __invoke(AddNotePayload $payload): void
     {
+        if (!Element\Service::getElementById($payload->ctype, $payload->cid)?->isAllowed('view')) {
+            throw new AccessDeniedHttpException();
+        }
+
         $note = new Element\Note();
         $note->setCid($payload->cid);
         $note->setCtype($payload->ctype);
