@@ -22,6 +22,7 @@ use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
 use OpenDxp\Db;
 use OpenDxp\Logger;
 use OpenDxp\Model\DataObject;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class ChangeChildrenSortByHandler
 {
@@ -40,6 +41,10 @@ final class ChangeChildrenSortByHandler
 
         if (!$object) {
             throw new AdminOperationFailedException(sprintf('DataObject with id %d not found', $id));
+        }
+
+        if (!$object->isAllowed('settings')) {
+            throw new AccessDeniedHttpException('Missing permission to change object settings');
         }
 
         $currentSortBy = $object->getChildrenSortBy();

@@ -148,15 +148,7 @@ function workspaceUsers(ElementKind $kind, array $tree): array
  */
 function treeChildren(ElementKind $kind, ElementInterface $parent, User $user): array
 {
-    $content = Browser::actingAs($user)
-        ->visit(sprintf(
-            '/admin/%s/tree-get-children-by-id-paginated?node=%d&limit=100&view=0',
-            $kind->name,
-            $parent->getId(),
-        ))
-        ->content();
-
-    return array_column(json_decode($content, true, flags: JSON_THROW_ON_ERROR)['nodes'], 'path');
+    return array_column(treeNodes($kind, $parent, $user), 'path');
 }
 
 /**

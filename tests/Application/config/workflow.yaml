@@ -1,0 +1,23 @@
+imports:
+    - { resource: test.yaml }
+
+opendxp:
+    workflows:
+        test_locked:
+            type: state_machine
+            supports:
+                - OpenDxp\Model\Asset\Image
+                - OpenDxp\Model\DataObject\TestProduct
+                - OpenDxp\Model\Document\Page
+            initial_markings: [locked]
+            places:
+                locked:
+                    permissions:
+                        - modify: false
+                          settings: false
+                          view: false
+                unlocked: ~
+            transitions:
+                unlock:
+                    from: [locked]
+                    to: [unlocked]

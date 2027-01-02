@@ -22,7 +22,8 @@ opendxp.registerNS("opendxp.object.tree");
          nodes: [],
          oldParent: {},
          newParent: {},
-         indices: []
+         indices: [],
+         parentChanged: false
      },
 
      initialize: function (config, perspectiveCfg) {
@@ -262,6 +263,7 @@ opendxp.registerNS("opendxp.object.tree");
          this.treeNodeMoveParameter.oldParent = oldParent;
          this.treeNodeMoveParameter.newParent = newParent;
          this.treeNodeMoveParameter.indices.push(index);
+         this.treeNodeMoveParameter.parentChanged ||= oldParent !== newParent;
      },
 
      onTreeNodesDrop: function (node, data, overModel, dropPosition, eOpts) {
@@ -309,7 +311,7 @@ opendxp.registerNS("opendxp.object.tree");
          opendxp.elementservice.updateObject(ids, {
              parentId: this.treeNodeMoveParameter.newParent.data.id,
              indices: indices,
-         }, function (nodes, newParent, oldParent, tree, response) {
+         }, function (nodes, newParent, oldParent, parentChanged, tree, response) {
              try {
                  const rdata = Ext.decode(response.responseText);
                  if (rdata && rdata.success) {
@@ -322,6 +324,11 @@ opendxp.registerNS("opendxp.object.tree");
                          node.data.basePath = newBasePath;
                          node.data.path = node.data.basePath + "/" + node.data.text;
                      });
+
+                     // The moved objects inherit the permissions of their new parent.
+                     if (parentChanged) {
+                         opendxp.elementservice.refreshNode(newParent);
+                     }
                  } else {
                      tree.loadMask.hide();
                      opendxp.helpers.showNotification(t("error"), t("cant_move_node_to_target"),
@@ -349,10 +356,18 @@ opendxp.registerNS("opendxp.object.tree");
                  nodes: [],
                  oldParent: {},
                  newParent: {},
-                 indices: []
+                 indices: [],
+                 parentChanged: false
              };
 
-         }.bind(this, this.treeNodeMoveParameter.nodes, this.treeNodeMoveParameter.newParent, this.treeNodeMoveParameter.oldParent, tree));
+         }.bind(
+             this,
+             this.treeNodeMoveParameter.nodes,
+             this.treeNodeMoveParameter.newParent,
+             this.treeNodeMoveParameter.oldParent,
+             this.treeNodeMoveParameter.parentChanged,
+             tree
+         ));
      },
 
      onTreeNodeBeforeMove: function (node, oldParent, newParent, index, eOpts ) {
@@ -571,7 +586,10 @@ opendxp.registerNS("opendxp.object.tree");
                              }
                          }
 
-                         if (opendxp.cachedObjectId && (typeof perspectiveCfg.classes === "undefined" || classId === null || classId in perspectiveCfg.classes)) {
+                         const isClassAllowed = classId === null
+                             || opendxp.globalmanager.get('object_types_store_create').getById(classId) !== null;
+
+                         if (opendxp.cachedObjectId && isClassAllowed && (typeof perspectiveCfg.classes === "undefined" || classId === null || classId in perspectiveCfg.classes)) {
                              pasteMenu.push({
                                  text: t("paste_recursive_as_child"),
                                  iconCls: "opendxp_icon_paste",
@@ -589,7 +607,11 @@ opendxp.registerNS("opendxp.object.tree");
                              });
 
 
-                             if (record.data.type != "folder") {
+                             if (
+                                 record.data.type != 'folder' &&
+                                 record.data.permissions.save &&
+                                 (!record.data.published || record.data.permissions.publish)
+                             ) {
                                  pasteMenu.push({
                                      text: t("paste_contents"),
                                      iconCls: "opendxp_icon_paste",
@@ -633,7 +655,7 @@ opendxp.registerNS("opendxp.object.tree");
                  }
 
                  //cut
-                 if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.rename && perspectiveCfg.inTreeContextMenu("object.cut")) {
+                 if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.settings && perspectiveCfg.inTreeContextMenu("object.cut")) {
                      menu.add(new Ext.menu.Item({
                          text: t('cut'),
                          iconCls: "opendxp_icon_cut",

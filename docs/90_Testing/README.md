@@ -19,6 +19,7 @@ The admin bundle ships classes to test a grid export source, in the namespace
 |----------------------------------|----------------------------|---------------------------------------------------------------------------------------------|
 | `GenericExecutionEngineTestCase` | `Feature/GridExportJobRun` | The tests handle job messages like a worker, in the environment `generic_execution_engine`. |
 | `LoginLinkTestCase`              | `Feature/LoginLink`        | It resolves the host of a login link against sites and providers.                           |
+| `WorkflowTestCase`               | `Feature/Workflow`         | The elements are in a workflow that denies rights, in the environment `workflow`.           |
 
 The logic of the bundle lives in `src/Handler/` and `src/Service/`, not in the controllers. Test a
 handler or a service directly. Test through a request when the request itself matters, for example

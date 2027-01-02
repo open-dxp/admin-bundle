@@ -176,13 +176,13 @@ class ElementService implements ElementServiceInterface
             'publish' => $permissions['publish'],
             'view' => $permissions['view'],
             'list' => $permissions['list'],
+            'create' => $permissions['create'],
         ];
 
         if ($element instanceof Asset\Folder) {
             $tmpNode['leaf'] = false;
             $tmpNode['expanded'] = !$hasChildren;
             $tmpNode['loaded'] = !$hasChildren;
-            $tmpNode['permissions']['create'] = $permissions['create'];
             $tmpNode['thumbnail'] = $this->getThumbnailUrl($element, ['origin' => 'treeNode']);
         } else {
             $tmpNode['leaf'] = true;
@@ -245,6 +245,7 @@ class ElementService implements ElementServiceInterface
 
         $treeNodePermissionTypes = [
             'view',
+            'save',
             'remove' => 'delete',
             'settings',
             'rename',
@@ -279,7 +280,8 @@ class ElementService implements ElementServiceInterface
             $tmpNode['expanded'] = !$hasChildren;
         } elseif (method_exists($element, 'getTreeNodeConfig')) { //for BC reasons
             $tmp = $element->getTreeNodeConfig();
-            $tmpNode = [...$tmpNode, ...$tmp];
+            $permissions = [...$tmpNode['permissions'], ...$tmp['permissions'] ?? []];
+            $tmpNode = [...$tmpNode, ...$tmp, 'permissions' => $permissions];
         }
 
         $this->assignDocumentSpecificSettings($element, $tmpNode);
@@ -369,18 +371,17 @@ class ElementService implements ElementServiceInterface
     {
         $workflowManager = OpenDxp::getContainer()->get(Manager::class);
 
-        $workflowPermission = [
-            'settings' => !$workflowManager->isDeniedInWorkflow($element, 'settings'),
-            'rename' => !$workflowManager->isDeniedInWorkflow($element, 'rename'),
-            'publish' => !$workflowManager->isDeniedInWorkflow($element, 'publish'),
-        ];
+        foreach (['view', 'save', 'settings', 'rename', 'publish', 'unpublish', 'delete', 'remove'] as $key) {
+            $permissionType = $key === 'remove' ? 'delete' : $key;
 
-        if ($element instanceof Asset) {
-            $workflowPermission['remove'] = !$workflowManager->isDeniedInWorkflow($element, 'delete');
-        } elseif ($element instanceof DataObject) {
-            $workflowPermission['delete'] = !$workflowManager->isDeniedInWorkflow($element, 'delete');
+            if (empty($permissions[$key]) || !$workflowManager->isDeniedInWorkflow($element, $permissionType)) {
+                continue;
+            }
+
+            // A listener on ELEMENT_PERMISSION_IS_ALLOWED can allow what the workflow denies.
+            $permissions[$key] = $element->isAllowed($permissionType, $this->userLoader->getUser());
         }
 
-        return [...$permissions, ...$workflowPermission];
+        return $permissions;
     }
 }

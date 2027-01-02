@@ -243,6 +243,10 @@ opendxp.document.tree = Class.create({
                     }
                     node.data.basePath = newBasePath;
                     node.data.path = node.data.basePath + '/' + node.data.text;
+                    node.data.permissions = rdata.treeData.permissions;
+                    if (newParent !== oldParent && node.hasChildNodes()) {
+                        opendxp.elementservice.refreshNode(node);
+                    }
 
                     if (!node.data.published) {
                         node.data.cls = 'opendxp_unpublished';
@@ -546,7 +550,11 @@ opendxp.document.tree = Class.create({
 
             if (opendxp.cachedDocumentId && record.data.permissions && record.data.permissions.create && perspectiveCfg.inTreeContextMenu('document.paste')) {
 
-                if (record.data.type !== 'folder') {
+                if (
+                    record.data.type !== 'folder' &&
+                    record.data.permissions.save &&
+                    (!record.data.published || record.data.permissions.publish)
+                ) {
                     pasteMenu.push({
                         text: t('paste_contents'),
                         iconCls: 'opendxp_icon_paste',
@@ -581,7 +589,7 @@ opendxp.document.tree = Class.create({
                 }));
             }
 
-            if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.rename && perspectiveCfg.inTreeContextMenu('document.cut')) {
+            if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.settings && perspectiveCfg.inTreeContextMenu('document.cut')) {
                 menu.add(new Ext.menu.Item({
                     text: t('cut'),
                     iconCls: 'opendxp_icon_cut',

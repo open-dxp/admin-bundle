@@ -471,6 +471,10 @@
                      }
                      node.data.basePath = newBasePath;
                      node.data.path = node.data.basePath + "/" + node.data.text;
+                     node.data.permissions = rdata.treeData.permissions;
+                     if (node.hasChildNodes()) {
+                         opendxp.elementservice.refreshNode(node);
+                     }
                  }
                  else {
                      this.tree.loadMask.hide();
@@ -654,7 +658,7 @@
              }
  
              //cut
-             if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.rename) {
+             if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.settings) {
                  if (perspectiveCfg.inTreeContextMenu("asset.cut")) {
                      menu.add(new Ext.menu.Item({
                          text: t('cut'),
@@ -668,7 +672,8 @@
              //paste
              if (opendxp.cachedAssetId
                  && record.data.permissions
-                 && (record.data.permissions.create || record.data.permissions.publish)
+                 && record.data.permissions.create
+                 && (record.data.type == 'folder' || record.data.permissions.publish)
                  && perspectiveCfg.inTreeContextMenu("asset.paste")) {
  
                  if (record.data.type == "folder") {
@@ -688,7 +693,7 @@
  
              if (record.data.type == "folder" && opendxp.cutAsset
                  && record.data.permissions
-                 && (record.data.permissions.create || record.data.permissions.publish)
+                 && record.data.permissions.create
                  && perspectiveCfg.inTreeContextMenu("asset.pasteCut")) {
                  menu.add(new Ext.menu.Item({
                      text: t('paste_cut_element'),
@@ -748,7 +753,8 @@
              var advancedMenuItems = [];
              var user = opendxp.globalmanager.get("user");
  
-             if (record.data.permissions && record.data.permissions.create &&
+             if (record.data.type == 'folder' &&
+                 record.data.permissions && record.data.permissions.create &&
                  !record.data.locked &&
                  perspectiveCfg.inTreeContextMenu("asset.searchAndMove") &&
                  opendxp.helpers.hasSearchImplementation()) {
