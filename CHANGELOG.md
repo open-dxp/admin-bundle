@@ -21,6 +21,7 @@
 - [BUGFIX] Usage log contains no passwords and no form data
 - [BUGFIX] Creating, editing and removing a site needs the `sites` permission, as the document tree already requires
 - [BUGFIX] Creating, linking and unlinking a translation needs the `view` right on both documents
+- [BUGFIX] Workflow transitions, tags, notes, locks, the recycle bin and the main document of a page check the rights on the element
 - [BUGFIX] Copying assets, documents and data objects needs the `view` right on the source. Pasting recursively skips elements without it
 - [BUGFIX] Sorting the children of a data object needs its `settings` right
 - [BUGFIX] Element trees respect workspace rights and workflows for view, settings, rename, publish, unpublish, delete and paste

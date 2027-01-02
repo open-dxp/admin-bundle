@@ -17,12 +17,22 @@ declare(strict_types=1);
 namespace OpenDxp\Bundle\AdminBundle\Handler\Element\UnlockPropagate;
 
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
+use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
 use OpenDxp\Model\Element\Service;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class UnlockPropagateHandler
 {
+    public function __construct(private readonly AdminUserContextInterface $userContext)
+    {
+    }
+
     public function __invoke(UnlockPropagatePayload $payload): void
     {
+        if (!$this->userContext->getAdminUser()?->isAdmin()) {
+            throw new AccessDeniedHttpException();
+        }
+
         $element = Service::getElementById($payload->type, $payload->id);
         if (!$element) {
             throw new AdminOperationFailedException();

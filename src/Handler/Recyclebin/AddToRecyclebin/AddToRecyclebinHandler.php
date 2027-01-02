@@ -19,8 +19,12 @@ namespace OpenDxp\Bundle\AdminBundle\Handler\Recyclebin\AddToRecyclebin;
 use Exception;
 use OpenDxp\Bundle\AdminBundle\Exception\AdminOperationFailedException;
 use OpenDxp\Bundle\AdminBundle\Service\Admin\AdminUserContextInterface;
+use OpenDxp\Model\Asset;
+use OpenDxp\Model\DataObject\AbstractObject;
+use OpenDxp\Model\Document;
 use OpenDxp\Model\Element\Recyclebin;
 use OpenDxp\Model\Element\Service;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class AddToRecyclebinHandler
 {
@@ -30,28 +34,30 @@ final class AddToRecyclebinHandler
 
     public function __invoke(AddToRecyclebinPayload $payload): void
     {
+        $element = Service::getElementById($payload->type, $payload->id);
+        if (!$element) {
+            return;
+        }
+
+        if (!$element->isAllowed('delete')) {
+            throw new AccessDeniedHttpException();
+        }
+
         try {
-            $this->addToRecyclebin($payload);
+            $this->addToRecyclebin($element);
         } catch (Exception $e) {
             throw new AdminOperationFailedException($e->getMessage(), previous: $e);
         }
     }
 
-    private function addToRecyclebin(AddToRecyclebinPayload $payload): void
+    private function addToRecyclebin(Asset|Document|AbstractObject $element): void
     {
-        $adminUser = $this->userContext->getAdminUser();
-        $element = Service::getElementById($payload->type, $payload->id);
-
-        if (!$element) {
-            return;
-        }
-
         $list = $element::getList(['unpublished' => true]);
         $list->setCondition('`path` LIKE ' . $list->quote($list->escapeLike($element->getRealFullPath()) . '/%'));
         $children = $list->getTotalCount();
 
         if ($children <= 100) {
-            Recyclebin\Item::create($element, $adminUser);
+            Recyclebin\Item::create($element, $this->userContext->getAdminUser());
         }
     }
 }

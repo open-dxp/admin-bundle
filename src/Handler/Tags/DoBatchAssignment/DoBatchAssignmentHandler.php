@@ -16,12 +16,26 @@ declare(strict_types=1);
 
 namespace OpenDxp\Bundle\AdminBundle\Handler\Tags\DoBatchAssignment;
 
+use OpenDxp\Model\Element\Service;
 use OpenDxp\Model\Element\Tag;
 
 final class DoBatchAssignmentHandler
 {
     public function __invoke(DoBatchAssignmentPayload $payload): void
     {
-        Tag::batchAssignTagsToElement($payload->elementType, $payload->childrenIds, $payload->assignedTags, $payload->doCleanupTags);
+        $elementIds = [];
+        foreach ($payload->childrenIds as $id) {
+            // The jobs also list parents that the user reaches only through a child.
+            if (Service::getElementById($payload->elementType, (int) $id)?->isAllowed('view')) {
+                $elementIds[] = (int) $id;
+            }
+        }
+
+        Tag::batchAssignTagsToElement(
+            $payload->elementType,
+            $elementIds,
+            $payload->assignedTags,
+            $payload->doCleanupTags,
+        );
     }
 }
