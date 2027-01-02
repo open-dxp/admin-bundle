@@ -15,6 +15,7 @@ opendxp:
                     permissions:
                         - modify: false
                           settings: false
+                          view: false
                 unlocked: ~
             transitions:
                 unlock:

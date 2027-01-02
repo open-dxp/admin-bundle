@@ -672,7 +672,8 @@
              //paste
              if (opendxp.cachedAssetId
                  && record.data.permissions
-                 && (record.data.permissions.create || record.data.permissions.publish)
+                 && record.data.permissions.create
+                 && (record.data.type == 'folder' || record.data.permissions.publish)
                  && perspectiveCfg.inTreeContextMenu("asset.paste")) {
  
                  if (record.data.type == "folder") {
@@ -692,7 +693,7 @@
  
              if (record.data.type == "folder" && opendxp.cutAsset
                  && record.data.permissions
-                 && (record.data.permissions.create || record.data.permissions.publish)
+                 && record.data.permissions.create
                  && perspectiveCfg.inTreeContextMenu("asset.pasteCut")) {
                  menu.add(new Ext.menu.Item({
                      text: t('paste_cut_element'),
@@ -752,7 +753,8 @@
              var advancedMenuItems = [];
              var user = opendxp.globalmanager.get("user");
  
-             if (record.data.permissions && record.data.permissions.create &&
+             if (record.data.type == 'folder' &&
+                 record.data.permissions && record.data.permissions.create &&
                  !record.data.locked &&
                  perspectiveCfg.inTreeContextMenu("asset.searchAndMove") &&
                  opendxp.helpers.hasSearchImplementation()) {

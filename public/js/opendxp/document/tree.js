@@ -550,7 +550,11 @@ opendxp.document.tree = Class.create({
 
             if (opendxp.cachedDocumentId && record.data.permissions && record.data.permissions.create && perspectiveCfg.inTreeContextMenu('document.paste')) {
 
-                if (record.data.type !== 'folder') {
+                if (
+                    record.data.type !== 'folder' &&
+                    record.data.permissions.save &&
+                    (!record.data.published || record.data.permissions.publish)
+                ) {
                     pasteMenu.push({
                         text: t('paste_contents'),
                         iconCls: 'opendxp_icon_paste',
