@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 use OpenDxp\Bundle\AdminBundle\Tests\TestCase\GenericExecutionEngineTestCase;
 use OpenDxp\Bundle\AdminBundle\Tests\TestCase\LoginLinkTestCase;
+use OpenDxp\Bundle\AdminBundle\Tests\TestCase\WorkflowTestCase;
 use OpenDxp\TestFoundation\TestCase;
 
 pest()->extend(TestCase::class)->in(
@@ -37,3 +38,4 @@ pest()->extend(TestCase::class)->in(
 );
 pest()->extend(GenericExecutionEngineTestCase::class)->in('Feature/GridExportJobRun');
 pest()->extend(LoginLinkTestCase::class)->in('Feature/LoginLink');
+pest()->extend(WorkflowTestCase::class)->in('Feature/Workflow');

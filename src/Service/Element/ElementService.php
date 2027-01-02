@@ -381,6 +381,10 @@ class ElementService implements ElementServiceInterface
             $workflowPermission['delete'] = !$workflowManager->isDeniedInWorkflow($element, 'delete');
         }
 
-        return [...$permissions, ...$workflowPermission];
+        foreach ($workflowPermission as $permission => $isAllowed) {
+            $permissions[$permission] = $permissions[$permission] && $isAllowed;
+        }
+
+        return $permissions;
     }
 }

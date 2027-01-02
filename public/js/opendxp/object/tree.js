@@ -322,6 +322,11 @@ opendxp.registerNS("opendxp.object.tree");
                          node.data.basePath = newBasePath;
                          node.data.path = node.data.basePath + "/" + node.data.text;
                      });
+
+                     // The moved objects inherit the permissions of their new parent.
+                     if (newParent !== oldParent) {
+                         opendxp.elementservice.refreshNode(newParent);
+                     }
                  } else {
                      tree.loadMask.hide();
                      opendxp.helpers.showNotification(t("error"), t("cant_move_node_to_target"),
@@ -633,7 +638,7 @@ opendxp.registerNS("opendxp.object.tree");
                  }
 
                  //cut
-                 if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.rename && perspectiveCfg.inTreeContextMenu("object.cut")) {
+                 if (record.data.id != 1 && !record.data.locked && record.data.permissions && record.data.permissions.settings && perspectiveCfg.inTreeContextMenu("object.cut")) {
                      menu.add(new Ext.menu.Item({
                          text: t('cut'),
                          iconCls: "opendxp_icon_cut",
