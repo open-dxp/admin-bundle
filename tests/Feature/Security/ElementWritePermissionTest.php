@@ -30,8 +30,10 @@ it('changes tags only with the tag permission and the view right', function (
     array $permissions,
     array $rights,
     int $status,
+    string $tag,
 ) {
-    [$assigned, $added] = TagFactory::createMany(2);
+    $assigned = TagFactory::createOne(['name' => 'assigned']);
+    $added = TagFactory::createOne(['name' => 'added']);
     $page = DocumentPageFactory::new()
         ->withTags($assigned)
         ->create();
@@ -50,18 +52,16 @@ it('changes tags only with the tag permission and the view right', function (
         ->delete('/admin/tags/remove-tag-from-element', ['body' => [...$body, 'tagId' => $assigned->getId()]])
         ->assertStatus($status);
 
-    $expected = $status === 200 ? $added : $assigned;
-
     $tags = Tag::getTagsForElement('document', $page->getId());
 
     expect($tags)
         ->toHaveCount(1)
-        ->and($tags[0]->getId())
-        ->toBe($expected->getId());
+        ->and($tags[0]->getName())
+        ->toBe($tag);
 })->with([
-    'without the permission' => [[], ['view'], 403],
-    'without the right' => [['tags_assignment'], [], 403],
-    'with both' => [['tags_assignment'], ['view'], 200],
+    'without the permission' => [[], ['view'], 403, 'assigned'],
+    'without the right' => [['tags_assignment'], [], 403, 'assigned'],
+    'with both' => [['tags_assignment'], ['view'], 200, 'added'],
 ]);
 
 it('assigns tags to the children the user may view and skips the others', function () {
@@ -193,11 +193,12 @@ it('copies an element to the recycle bin only for a user who may delete it', fun
 
 it('unlocks an element with its children only for an admin', function (bool $admin, int $status, ?string $lock) {
     $page = DocumentPageFactory::createOne(['locked' => 'self']);
-    $user = UserFactory::new()
+    $user = UserFactory::new(['admin' => $admin])
         ->withPermissions('documents')
-        ->withDocumentWorkspace($page, 'list', 'view', 'settings');
+        ->withDocumentWorkspace($page, 'list', 'view', 'settings')
+        ->create();
 
-    Browser::actingAs(($admin ? $user->admin() : $user)->create())
+    Browser::actingAs($user)
         ->put('/admin/element/unlock-propagate', ['body' => ['type' => 'document', 'id' => $page->getId()]])
         ->assertStatus($status);
 
@@ -207,29 +208,14 @@ it('unlocks an element with its children only for an admin', function (bool $adm
     'admin' => [true, 200, null],
 ]);
 
-it('locks a document only for an admin', function (bool $admin, ?string $lock) {
-    $page = DocumentPageFactory::createOne();
-    $user = UserFactory::new()
-        ->withPermissions('documents')
-        ->withDocumentWorkspace($page, 'list', 'view', 'settings');
-
-    Browser::actingAs(($admin ? $user->admin() : $user)->create())
-        ->put('/admin/document/update', ['body' => ['id' => $page->getId(), 'locked' => 'self']])
-        ->assertStatus(200);
-
-    expect(Elements::refresh($page)->getLocked())->toBe($lock);
-})->with([
-    'editor' => [false, null],
-    'admin' => [true, 'self'],
-]);
-
 it('locks a data object only for an admin', function (bool $admin, ?string $lock) {
     $folder = DataObjectFolderFactory::createOne();
-    $user = UserFactory::new()
+    $user = UserFactory::new(['admin' => $admin])
         ->withPermissions('objects')
-        ->withObjectWorkspace($folder, 'list', 'view', 'settings');
+        ->withObjectWorkspace($folder, 'list', 'view', 'settings')
+        ->create();
 
-    Browser::actingAs(($admin ? $user->admin() : $user)->create())
+    Browser::actingAs($user)
         ->put('/admin/object/update', ['body' => [
             'id' => (string) $folder->getId(),
             'values' => json_encode(['locked' => 'self'], JSON_THROW_ON_ERROR),

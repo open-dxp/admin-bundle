@@ -95,10 +95,9 @@ it('keeps the own editables when the save sends no editables', function () {
         ->getValue()->toBe('own');
 });
 
-it('changes the main document only with the rights on both documents', function (
+it('refuses to change the main document without the rights on both documents', function (
     array $rights,
     array $mainRights,
-    int $status,
 ) {
     $main = DocumentPageFactory::createOne();
     $user = UserFactory::new()
@@ -112,17 +111,54 @@ it('changes the main document only with the rights on both documents', function 
             'id' => $this->page->getId(),
             'contentMainDocumentPath' => $main->getRealFullPath(),
         ]])
-        ->assertStatus($status);
+        ->assertStatus(403);
 
-    $draft = Elements::refresh($this->page)->getLatestVersion()?->loadData();
-
-    expect($draft?->getContentMainDocumentId())->toBe($status === 200 ? $main->getId() : null);
+    expect(Elements::refresh($this->page)->getLatestVersion()?->loadData()?->getContentMainDocumentId())->toBeNull();
 })->with([
-    'without settings' => [['save'], ['view'], 403],
-    'without save' => [['settings'], ['view'], 403],
-    'without view on the main document' => [['settings', 'save'], [], 403],
-    'with all rights' => [['settings', 'save'], ['view'], 200],
+    'without settings' => [['save'], ['view']],
+    'without save' => [['settings'], ['view']],
+    'without view on the main document' => [['settings', 'save'], []],
 ]);
+
+it('changes the main document with the rights on both documents', function () {
+    $main = DocumentPageFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($this->page, 'list', 'view', 'settings', 'save')
+        ->withDocumentWorkspace($main, 'list', 'view')
+        ->create();
+
+    Browser::actingAs($user)
+        ->put('/admin/page/change-main-document', ['body' => [
+            'id' => $this->page->getId(),
+            'contentMainDocumentPath' => $main->getRealFullPath(),
+        ]])
+        ->assertStatus(200);
+
+    expect(Elements::refresh($this->page)->getLatestVersion()->loadData()->getContentMainDocumentId())
+        ->toBe($main->getId());
+});
+
+it('returns to the published main document, even if the user may not view it', function () {
+    $main = DocumentPageFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($this->page, 'list', 'view', 'settings', 'save')
+        ->withDocumentWorkspace($main, 'list', 'view')
+        ->create();
+    $change = fn (Page $main) => Browser::actingAs($user)
+        ->put('/admin/page/change-main-document', ['body' => [
+            'id' => $this->page->getId(),
+            'contentMainDocumentPath' => $main->getRealFullPath(),
+        ]])
+        ->assertStatus(200);
+
+    $change($main);
+    $change($this->main);
+
+    expect(Elements::refresh($this->page)->getLatestVersion()->loadData()->getContentMainDocumentId())
+        ->toBe($this->main->getId());
+});
 
 it('resets the content to the main document of the draft, even if the user may not view it', function () {
     $main = DocumentPageFactory::createOne();
@@ -144,23 +180,63 @@ it('resets the content to the main document of the draft, even if the user may n
         ->assertStatus(200);
 });
 
-it('creates a page with a main document only when the user may view it', function (array $rights, bool $created) {
+it('refuses to create a page with a main document the user may not view', function () {
     $parent = DocumentFolderFactory::createOne();
     $user = UserFactory::new()
         ->withPermissions('documents')
         ->withDocumentWorkspace($parent, 'list', 'view', 'create')
-        ->withDocumentWorkspace($this->main, 'list', ...$rights)
+        ->withDocumentWorkspace($this->main, 'list')
+        ->create();
+
+    Browser::actingAs($user)
+        ->post('/admin/document/add', ['body' => [
+            'parentId' => $parent->getId(),
+            'type' => 'page',
+            'key' => 'translation',
+            'inheritanceSource' => $this->main->getId(),
+        ]])
+        ->assertStatus(403);
+
+    expect(Page::getByPath($parent->getRealFullPath() . '/translation'))->toBeNull();
+});
+
+it('creates a page with a main document the user may view', function () {
+    $parent = DocumentFolderFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($parent, 'list', 'view', 'create')
+        ->withDocumentWorkspace($this->main, 'list', 'view')
+        ->create();
+
+    Browser::actingAs($user)
+        ->post('/admin/document/add', ['body' => [
+            'parentId' => $parent->getId(),
+            'type' => 'page',
+            'key' => 'translation',
+            'inheritanceSource' => $this->main->getId(),
+        ]])
+        ->assertStatus(200);
+
+    expect(Page::getByPath($parent->getRealFullPath() . '/translation')->getContentMainDocumentId())
+        ->toBe($this->main->getId());
+});
+
+it('creates a page without a main document when the request sends its path', function () {
+    $parent = DocumentFolderFactory::createOne();
+    $user = UserFactory::new()
+        ->withPermissions('documents')
+        ->withDocumentWorkspace($parent, 'list', 'view', 'create')
+        ->withDocumentWorkspace($this->main, 'list')
         ->create();
 
     Browser::actingAs($user)->post('/admin/document/add', ['body' => [
         'parentId' => $parent->getId(),
         'type' => 'page',
         'key' => 'translation',
-        'inheritanceSource' => $this->main->getId(),
+        'inheritanceSource' => $this->main->getRealFullPath(),
     ]]);
 
-    expect(Page::getByPath($parent->getRealFullPath() . '/translation') !== null)->toBe($created);
-})->with([
-    'without view' => [[], false],
-    'with view' => [['view'], true],
-]);
+    expect(Page::getByPath($parent->getRealFullPath() . '/translation'))
+        ->not->toBeNull()
+        ->getContentMainDocumentId()->toBeNull();
+});

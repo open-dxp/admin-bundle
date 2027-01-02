@@ -38,11 +38,8 @@ final class ChangeMainDocumentHandler
             throw new AccessDeniedHttpException();
         }
 
-        // The editor shows the draft, and its main document may differ from the published one.
-        $currentMainDocumentId = DocumentVersionHelper::resolveLatestDraft(
-            $doc,
-            userId: $this->userContext->getAdminUser()?->getId(),
-        )->getContentMainDocumentId();
+        $draft = DocumentVersionHelper::resolveLatestDraft($doc, userId: $this->userContext->getAdminUser()?->getId());
+        $currentMainDocumentIds = [$doc->getContentMainDocumentId(), $draft->getContentMainDocumentId()];
 
         $doc->setEditables([]);
         $doc->setContentMainDocumentId($payload->contentMainDocumentPath, true);
@@ -50,7 +47,7 @@ final class ChangeMainDocumentHandler
         $mainDocument = $doc->getContentMainDocument();
         if (
             $mainDocument &&
-            $mainDocument->getId() !== $currentMainDocumentId &&
+            !in_array($mainDocument->getId(), $currentMainDocumentIds, true) &&
             !$mainDocument->isAllowed('view')
         ) {
             throw new AccessDeniedHttpException();

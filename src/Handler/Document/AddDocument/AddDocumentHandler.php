@@ -94,8 +94,8 @@ final class AddDocumentHandler
             $createValues['controller'] = $this->defaultDocumentController;
         }
 
-        if ($payload->inheritanceSource !== null) {
-            $createValues['contentMainDocumentId'] = $payload->inheritanceSource;
+        if ($contentMainDocument) {
+            $createValues['contentMainDocumentId'] = $contentMainDocument->getId();
         }
 
         $document = match ($payload->type) {
